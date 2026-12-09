@@ -725,7 +725,7 @@ def draw_fig10_reissue(out: Path):
                  color=ORANGE_DARK if f_p[i] < 0.05 else GRAY_DARK)
 
     ax2.set_xticks(xk)
-    ax2.set_xticklabels(["+2 min (1st)", "+5 min", "+10 min (OPIF)"], fontsize=6.4)
+    ax2.set_xticklabels(["+2 min", "+5 min", "+10 min (OPIF)"], fontsize=6.4)
     ax2.set(ylim=(-11.9, 2.3), xlabel="Reissue Time After Flare Peak", ylabel="X-Ray MAPE Change vs 1st (%p)")
     ax2.set_yticks([0, -2, -4, -6, -8, -10])
     style_deboxed(ax2, "y")
@@ -925,7 +925,14 @@ def draw_fig06a_converter_nonlinear(out: Path):
     ok_base = np.isfinite(logB).all(1) & np.isfinite(logF).all(1) & np.isfinite(lin).all(1) & np.isfinite(fcn).all(1)
     ho = ok_base & (roles != "train")
     vt = ok_base & np.isin(roles, ["val", "test"])
-    pkB = logB[:, -1]
+    def _cat_mag(c: str) -> float:
+        try:
+            return (1e-5 if c[0] == "M" else 1e-4 if c[0] == "X" else np.nan) * float(c[1:])
+        except Exception:
+            return np.nan
+
+    cat_mg = np.array([_cat_mag(c) for c in cls])
+    is_m59 = (cat_mg >= 5e-5) & (cat_mg < 1e-4)
     is_x = np.char.startswith(cls, "X")
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(W1, 2.98), gridspec_kw={"height_ratios": [1.02, 0.98]})
@@ -933,7 +940,7 @@ def draw_fig06a_converter_nonlinear(out: Path):
     # (a) Progressive Regime & Peak RMS Error (dex): 60-m avg vs Strong M5-M9.9 Peak vs X-Class Win & Peak
     groups = [
         ("Val & Test\n60-m (217)", vt,                                       "all"),
-        ("M5–M9.9\nPeak (85)",     ho & (pkB >= -4.301) & (pkB < -4.0),      "peak"),
+        ("M5–M9.9\nPeak (62)",     ho & is_m59,                              "peak"),
         ("X-Class\n60-m (42)",     ho & is_x,                                "all"),
         ("X-Class\nPeak (42)",     ho & is_x,                                "peak"),
     ]
