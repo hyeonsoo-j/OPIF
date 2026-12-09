@@ -1,6 +1,6 @@
 # Figure style
 
-All figures (paper and seminar) follow one colour concept and one font. Palette and font code: `notebooks/sf_colors.py`.
+All figures of the paper follow one colour concept and one font. Palette and font code: `notebooks/sf_colors_v2.py`.
 
 | colour | meaning | used for |
 |---|---|---|
@@ -9,6 +9,6 @@ All figures (paper and seminar) follow one colour concept and one font. Palette 
 | orange `#C8621A` | **when** a forecast is issued or ends | the armed peak detector, the two-stage issue (+2 min, re-issue at +10 min), validity until the next declared flare ("minutes in force"), the span after that declaration (tint `#F4E0D1`) |
 
 Rules: prior work is never coloured; orange never marks a forecast value by itself; no third accent colour; text and axes
-in greys. Font: Times New Roman only — `sf_colors.use_times()` sets it for text and mathtext and stops if it is not installed
+in greys; every plot has a thin black frame on all four sides (0.6 pt). Font: Times New Roman only — `sf_colors_v2.use_times()` sets it for text and mathtext and stops if it is not installed
 (Windows has it; on Linux copy times*.ttf to `~/.fonts`, run `fc-cache -f` and delete `~/.cache/matplotlib`). The TikZ
 diagram (`paper/fig01_pipeline.tex`) is set with XeLaTeX and `\setmainfont{Times New Roman}`.

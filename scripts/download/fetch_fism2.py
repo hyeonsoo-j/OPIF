@@ -92,7 +92,7 @@ def fetch_event(ev, root: Path, pre: int, post: int, throttle: C.Throttle, force
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=["test", "all"], default="test")
+    ap.add_argument("--stage", choices=["test", "all", "forward"], default="test")
     ap.add_argument("--limit", type=int, default=None, help="only the first N events (smoke test)")
     ap.add_argument("--only-selected", action="store_true", help="stage all: only events passing the isolation rule")
     ap.add_argument("--pre", type=int, default=120, help="minutes before the catalogue peak (default 120)")

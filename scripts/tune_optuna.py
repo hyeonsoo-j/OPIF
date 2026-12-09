@@ -11,6 +11,8 @@ usage: python scripts/tune_optuna.py --config p3_final --spec GRU-final --family
        python scripts/tune_optuna.py --protocol full --config p2_zscore --spec FCN-z --family fcn --trials 40
        (full: one TPE study on the train/val split; the test events - Zenodo 96 + rebuilt 96 - are predicted
         with the best configuration per seed; OOF -> results/p3_optuna_full/)
+paper-1 P21 (2026-11-30): --exp-id names the results folder; with FISM_PREDICT_FORWARD=1 the forward flares (pool.forward_index())
+are predicted by the final fits as well (oofF_*.npy, forward_rows.csv). The input variant comes from FISM_INPUT (e.g. goes_convnn).
 """
 import argparse
 import copy
@@ -131,6 +133,7 @@ def main():
     ap.add_argument("--events", default=None, help="full: built npz (default data/processed/events_latis.npz)")
     ap.add_argument("--tag", default="", help="suffix for the result name, e.g. t100 -> <spec>-optuna-t100")
     ap.add_argument("--device", default=None, help="auto | cpu | cuda | cuda:N (env FISM_DEVICE)")
+    ap.add_argument("--exp-id", default=None, help="results folder name (default p3_optuna[_full])")
     a = ap.parse_args()
     if a.device:
         os.environ["FISM_DEVICE"] = a.device
@@ -141,20 +144,27 @@ def main():
     cfg = yaml.safe_load(open(ROOT / "configs" / f"{a.config}.yaml"))
     spec = [s for s in cfg["specs"] if s["name"] == a.spec][0]
     name = f"{a.spec}-optuna" + (f"-{a.tag}" if a.tag else "")
-    exp_id = "p3_optuna" + ("_full" if a.protocol == "full" else "")
+    exp_id = a.exp_id or ("p3_optuna" + ("_full" if a.protocol == "full" else ""))
     out = ROOT / "results" / exp_id
     out.mkdir(parents=True, exist_ok=True)
     if a.protocol == "full":
         from src.data import pool
         _, _, _, _, tr, va, te, te_latis = pool.load_full()
-        splits = [(0, tr, va, np.concatenate([te, te_latis]))]
+        fwd = pool.forward_index()
+        splits = [(0, tr, va, np.concatenate([te, te_latis, fwd["idx"]]).astype(int))]
         print(pool.describe(), flush=True)
+        if len(fwd["idx"]):
+            import pandas as pd
+            pd.DataFrame(dict(pool_index=fwd["idx"], forward_row=fwd["rows"], event=fwd["event_id"], selected=fwd["selected"])).to_csv(
+                out / "forward_rows.csv", index=False)
     else:
         from src.data.cv96 import cv_splits
         splits = list(cv_splits())
     jobs = [(spec, a.family, f, tr, va, te, a.trials, a.seeds) for f, tr, va, te in splits]
     oof = {s: np.full((96, 180, 4), np.nan) for s in a.seeds}
     oofL = {s: np.full((96, 180, 4), np.nan) for s in a.seeds}
+    fwd_idx = fwd["idx"] if a.protocol == "full" else np.array([], dtype=int)
+    oofF = {s: np.full((len(fwd_idx), 180, 4), np.nan) for s in a.seeds}
     infos = []
     fn = fold_job_fcn if a.family == "fcn" else fold_job
     with ProcessPoolExecutor(max_workers=min(a.workers, len(jobs))) as ex:
@@ -164,12 +174,17 @@ def main():
                 oof[s][te[m]] = p[m]
                 ml = (te >= 96) & (te < 192)
                 oofL[s][te[ml] - 96] = p[ml]
+                if len(fwd_idx):
+                    mf = np.isin(te, fwd_idx)
+                    oofF[s][np.searchsorted(fwd_idx, te[mf])] = p[mf]
             infos.append(dict(fold=fold, **info))
             print(f"fold {fold}: {info['best_params']} val {info['best_val']} ({info['seconds']:.0f}s)", flush=True)
     for s in a.seeds:
         np.save(out / f"oof_{name}_s{s}.npy", oof[s].astype(np.float32))
         if a.protocol == "full":
             np.save(out / f"oofL_{name}_s{s}.npy", oofL[s].astype(np.float32))
+        if len(fwd_idx):
+            np.save(out / f"oofF_{name}_s{s}.npy", oofF[s].astype(np.float32))
     json.dump(infos, open(out / f"optuna_{name}.json", "w"), indent=1, default=float)
     score_experiment(exp_id)
 

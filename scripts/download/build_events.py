@@ -119,7 +119,7 @@ def reconstruct(e, fz, cal, root: Path, pre: int, f107=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=["test", "all"], default="all")
+    ap.add_argument("--stage", choices=["test", "all", "forward"], default="all")
     ap.add_argument("--root", default=None)
     ap.add_argument("--calibration", default=None, help="default <root>/calibration.json")
     ap.add_argument("--out", default=str(C.ROOT / "data/processed/events_latis.npz"))

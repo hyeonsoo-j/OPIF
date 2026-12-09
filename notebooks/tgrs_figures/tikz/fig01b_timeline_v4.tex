@@ -1,0 +1,115 @@
+% Fig 01b v4 (Sec II, Native 1-Column IEEE TGRS, title-free): Prior Benchmark Limitations vs Proposed OPIF
+\documentclass[tikz,border=2pt]{standalone}
+\input{tikz_common_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Native 1-column canvas (~8.84 x 5.25 cm) -> crisp 1:1 print scale at \columnwidth
+  \def\xm{1.28}     % -60 min
+  \def\xpk{2.68}    % t = 0 (Peak 1)
+  \def\xtw{2.86}    % t = +2 min
+  \def\xten{3.58}   % t = +10 min
+  \def\xnxt{5.42}   % t = +91 min (Follow-up flare)
+  \def\xend{7.26}   % t = +180 min (End of 3-h window)
+  \def\xbrk{7.70}   % '//' break center
+  \def\xlag{8.14}   % End of +8 d lag bar
+
+  % Background vertical guides & 3-h blackout window shading
+  \begin{pgfonlayer}{background}
+    \fill[cGrayPale!70] (\xpk, 3.74) rectangle (\xend, 5.22);
+    \draw[cGrayDark, dotted, line width=0.70pt] (\xpk, 0.90) -- (\xpk, 5.26);
+    \draw[cGrayDark, dotted, line width=0.70pt] (\xnxt, 0.90) -- (\xnxt, 5.22);
+    \draw[cInk, dashed, line width=0.85pt] (\xend, 0.90) -- (\xend, 5.26);
+  \end{pgfonlayer}
+
+  % --- Upper Sub-Zone: Monochrome Multi-Flare XRS-B Light Curve (y = 3.74..5.22) ---
+  \draw[cInk, line width=0.65pt] (\xm, 3.74) -- (\xm, 5.24);
+  \draw[cInk, line width=0.65pt] (\xm, 3.74) -- (\xend+0.12, 3.74);
+  \node[font=\fontsize{5.4}{6.2}\selectfont, text=cTextGray, rotate=90] at (1.02, 4.48) {GOES XRS-B};
+
+  \draw[cInk, line width=1.15pt, smooth]
+    plot coordinates {
+      (1.28,4.04) (1.62,4.06) (1.96,4.11) (2.22,4.06) (2.44,4.28) (2.58,4.72)
+      (2.68,5.00) (2.78,4.82) (2.94,4.52) (3.18,4.26) (3.58,4.08) (4.18,3.96)
+      (4.72,3.94) (5.00,4.10) (5.22,4.56) (5.40,4.82) (5.60,4.76)
+      (5.96,4.50) (6.44,4.26) (6.90,4.11) (7.26,4.04)
+    };
+  \filldraw[fill=cInk, draw=cInk, line width=0.5pt] (\xpk, 5.00) circle (1.6pt);
+  \filldraw[fill=white, draw=cInk, line width=0.7pt] (5.40, 4.82) circle (1.6pt);
+
+  % Light-curve labels (generously separated)
+  \node[font=\bfseries\fontsize{5.6}{6.4}\selectfont, text=cInk, halo, anchor=south]
+    at (\xpk, 5.26) {Peak 1 ($t=0$)};
+  \node[font=\bfseries\fontsize{5.6}{6.4}\selectfont, text=cInk, halo, anchor=south]
+    at (\xend, 5.26) {3-h End ($+180$ m)};
+  \node[font=\bfseries\fontsize{5.4}{6.1}\selectfont, text=cTextGray, halo, anchor=south]
+    at (5.56, 4.92) {Follow-up M1+ ($+91$ m)};
+  \node[font=\fontsize{5.0}{5.7}\selectfont, text=cTextGray, halo, align=center]
+    at (1.96, 4.68) {Pre-peak\\60-m};
+
+  % --- Lower Sub-Zone Row 1: FISM2 Benchmark Ribbon (Gray + Hatch //) ---
+  \def\yh{2.42}
+  \node[font=\bfseries\fontsize{5.5}{6.3}\selectfont, text=cTextGray, anchor=east, align=right]
+    at (\xm-0.08, \yh+0.27) {FISM2\\Benchmark};
+
+  \filldraw[fill=cGrayPale, draw=cInk, line width=0.52pt] (\xm, \yh) rectangle (\xpk, \yh+0.54);
+  \node[font=\fontsize{4.9}{5.6}\selectfont, text=cInk, align=center] at (1.98, \yh+0.27) {60-m FISM2\\(archive)};
+
+  % Hatched lag bar with clean '//' break
+  \filldraw[fill=cGray!85, postaction={pattern=north east lines, pattern color=cTextGray!45},
+            draw=cInk, line width=0.52pt] (\xpk, \yh) rectangle (\xlag, \yh+0.54);
+  \node[font=\bfseries\fontsize{5.5}{6.2}\selectfont, text=cInk, halo] at (5.16, \yh+0.27)
+    {[1] FISM2 Lag ($\sim$8 Days)};
+
+  % Clean jagged '//' axis break
+  \draw[white, line width=2.4pt] (\xbrk-0.05, \yh-0.04) -- (\xbrk+0.09, \yh+0.58);
+  \draw[cInk, line width=0.60pt] (\xbrk-0.10, \yh-0.03) -- (\xbrk+0.04, \yh+0.57);
+  \draw[cInk, line width=0.60pt] (\xbrk+0.02, \yh-0.03) -- (\xbrk+0.16, \yh+0.57);
+
+  % Barrier [2] & [3] labels directly on timeline
+  \filldraw[fill=white, draw=cInk, line width=0.75pt] (\xpk, \yh+0.54) circle (1.8pt);
+  \node[font=\fontsize{5.3}{6.0}\selectfont, text=cTextGray, halo, anchor=south]
+    at (\xpk+0.26, \yh+0.60) {\textbf{[2]} Catalog $t=0$};
+  \node[font=\fontsize{5.3}{6.0}\selectfont, text=cTextGray, halo, anchor=south]
+    at (\xnxt, \yh+0.60) {\textbf{[3]} Consecutive excluded};
+
+  % Right of Row 1 outcome
+  \node[font=\bfseries\fontsize{5.2}{5.9}\selectfont, text=cTextGray, anchor=west, align=left]
+    at (\xlag+0.08, \yh+0.27) {Misses\\3-h};
+
+  % --- Lower Sub-Zone Row 2: OPIF Operational Schedule Ribbon ---
+  \def\yo{1.18}
+  \node[font=\bfseries\fontsize{5.6}{6.4}\selectfont, text=cOrangeDark, anchor=east, align=right]
+    at (\xm-0.08, \yo+0.29) {OPIF\\(Ours)};
+
+  % Pre-peak causal inputs: GOES + Solar Level Anchor
+  \filldraw[fill=white, draw=cInk, line width=0.52pt] (\xm, \yo+0.29) rectangle (\xpk, \yo+0.58);
+  \node[font=\fontsize{4.7}{5.3}\selectfont, text=cInk] at (1.98, \yo+0.435) {60-m GOES};
+  \filldraw[fill=cGreenPale, draw=cGreenDark, line width=0.58pt] (\xm, \yo) rectangle (\xpk, \yo+0.29);
+  \node[font=\bfseries\fontsize{4.3}{4.9}\selectfont, text=cGreenDark] at (1.98, \yo+0.145) {Solar Level Anchor};
+
+  % 1st forecast (+2 to +10): Pale Orange
+  \filldraw[fill=cOrangeLight, draw=cInk, line width=0.52pt] (\xtw, \yo) rectangle (\xten, \yo+0.58);
+  \node[font=\bfseries\fontsize{5.1}{5.7}\selectfont, text=cInk, align=center] at (3.22, \yo+0.29) {1st\\$+2$};
+
+  % +10 min reissue (+10 to +91): Bold Orange
+  \filldraw[fill=cOrange, draw=cInk, line width=0.52pt] (\xten, \yo) rectangle (\xnxt, \yo+0.58);
+  \node[font=\bfseries\fontsize{5.5}{6.2}\selectfont, text=white] at (4.50, \yo+0.29) {$+10$ m Reissue};
+
+  % Next-flare replacement (+91 to +180): Deep Orange
+  \filldraw[fill=cOrangeDark, draw=cInk, line width=0.52pt] (\xnxt, \yo) rectangle (\xend, \yo+0.58);
+  \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (6.34, \yo+0.29) {Supersede ($+91$ m)};
+
+  % Right of Row 2 outcome
+  \node[font=\bfseries\fontsize{5.2}{5.9}\selectfont, text=cOrangeDark, anchor=west, align=left]
+    at (\xend+0.12, \yo+0.29) {Covers\\3-h window};
+
+  % Shared bottom time axis
+  \draw[arrGray] (\xm-0.04, 0.90) -- (8.60, 0.90);
+  \foreach \xx/\lab in {\xm/{$-60$}, \xpk/{$0$}, \xten/{$+10$}, \xnxt/{$+91$}, \xend/{$+180$ m}, \xlag/{$+8$ d}} {
+    \draw[cInk, line width=0.52pt] (\xx, 0.90) -- (\xx, 0.82);
+    \node[font=\fontsize{5.3}{6.0}\selectfont, text=cTextGray, anchor=north] at (\xx, 0.80) {\lab};
+  }
+  \node[font=\fontsize{5.5}{6.2}\selectfont, text=cTextGray] at (4.80, 0.36) {Time from Peak 1};
+\end{tikzpicture}
+\end{document}

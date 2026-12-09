@@ -1,0 +1,51 @@
+% Fig M34 v7 (Sec III-C, Native 1-Column IEEE TGRS single-panel, ~8.84 x 2.65 cm)
+% Restores generalized, self-contained two-input design (Converted 60-m X-Ray + Solar Level Anchor)
+% feeding the 5-seed ensemble and Val 122 Split-Conformal 90% prediction band.
+\documentclass[tikz,border=1.5pt]{standalone}
+\input{tikz_common_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Generalized two-input left stage (monochrome 60-m window + green solar level anchor)
+  \filldraw[fill=cGrayPale, draw=cInk, line width=0.58pt] (0.04, 1.48) rectangle (2.22, 2.22);
+  \node[font=\bfseries\fontsize{5.2}{5.8}\selectfont, text=cInk, align=center] at (1.13, 1.98) {Converted 60-m X-Ray};
+  \node[font=\fontsize{4.9}{5.5}\selectfont, text=cTextGray, align=center] at (1.13, 1.68) {$\log_{10}$ $z$-scored};
+
+  \filldraw[fill=cGreenPale, draw=cGreenDark, line width=0.64pt] (0.04, 0.22) rectangle (2.22, 1.28);
+  \drawsungreen{0.25}{0.75}{0.105}
+  \node[font=\bfseries\fontsize{4.8}{5.4}\selectfont, text=cGreenDark, anchor=west] at (0.43, 1.07) {Solar Level Anchor};
+  \node[font=\fontsize{4.6}{5.2}\selectfont, text=cInk, anchor=west] at (0.43, 0.77) {$\log_{10}\mathrm{F10.7}(t{-}1\,\mathrm{d})$};
+  \node[font=\fontsize{4.6}{5.2}\selectfont, text=cInk, anchor=west] at (0.43, 0.45) {$\log_{10} B_{24\mathrm{h}}$ (XRS-B)};
+
+  % Merge node -> 5-seed parallel fan
+  \draw[cInk, line width=0.60pt] (2.22, 1.85) -- (2.38, 1.85) -- (2.38, 1.24);
+  \draw[cGreenDark, line width=0.70pt] (2.22, 0.75) -- (2.38, 0.75) -- (2.38, 1.24);
+  \filldraw[fill=cInk, draw=cInk] (2.38, 1.24) circle (0.042);
+
+  \foreach \yy/\sid in {2.02/0, 1.63/1, 1.24/2, 0.85/3, 0.46/4} {
+    \draw[cTextGray, line width=0.48pt] (2.38, 1.24) -- (2.62, \yy);
+    \filldraw[fill=cOrangePale, draw=cOrangeDark, line width=0.48pt] (2.62, \yy-0.14) rectangle (4.56, \yy+0.14);
+    \node[font=\fontsize{4.7}{5.3}\selectfont, text=cInk] at (3.59, \yy) {Seed \sid\ (GRU/FCN-z)};
+    \draw[cOrangeDark, line width=0.48pt] (4.56, \yy) -- (4.80, 1.24);
+  }
+
+  % Ensemble Mean/Spread node
+  \filldraw[fill=white, draw=cInk, line width=0.60pt] (4.80, 0.76) rectangle (5.84, 1.72);
+  \node[font=\bfseries\fontsize{5.0}{5.6}\selectfont, text=cInk] at (5.32, 1.50) {Ensemble};
+  \node[font=\fontsize{4.9}{5.5}\selectfont, text=cOrangeDark] at (5.32, 1.22) {Mean $\mu$};
+  \node[font=\fontsize{4.9}{5.5}\selectfont, text=cTextGray] at (5.32, 0.94) {Spread $\sigma$};
+  \draw[arrO, line width=0.65pt] (5.84, 1.24) -- (6.12, 1.24);
+
+  % Top Val 122 Calibration card
+  \filldraw[fill=cGrayPale, draw=cInk, line width=0.56pt] (6.12, 1.78) rectangle (8.82, 2.26);
+  \node[font=\bfseries\fontsize{4.9}{5.5}\selectfont, text=cInk] at (7.47, 2.11) {Val 122 Calibration};
+  \node[font=\fontsize{4.2}{4.8}\selectfont, text=cTextGray] at (7.47, 1.91) {$\hat{q}_{b,g}\!=\!Q_{0.90}(|\log_{10}y\!-\!\mu|/(\sigma\!+\!s_0))$};
+  \draw[arr, line width=0.55pt] (7.47, 1.78) -- (7.47, 1.56);
+
+  % Calibrated Split-Conformal output card
+  \filldraw[fill=cOrangePale, draw=cOrangeDark, line width=0.70pt] (6.12, 0.56) rectangle (8.82, 1.56);
+  \node[font=\bfseries\fontsize{5.4}{6.0}\selectfont, text=cOrangeDark] at (7.47, 1.35) {Split-Conformal 90\% Band};
+  \node[font=\bfseries\fontsize{5.1}{5.7}\selectfont, text=cInk] at (7.47, 1.03) {$\mu_b(t) \pm \hat{q}_{b,g}(\sigma_b(t)+s_0)$};
+  \node[font=\fontsize{4.8}{5.4}\selectfont, text=cTextGray] at (7.47, 0.73) {4 bands $\times$ 180 min};
+\end{tikzpicture}
+\end{document}

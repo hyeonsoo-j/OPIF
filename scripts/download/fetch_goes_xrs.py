@@ -50,6 +50,8 @@ def candidate_sats(day: pd.Timestamp) -> list[int]:
         return [15, 14, 13]
     if y <= 2019:
         return [16, 15, 14, 17] if day >= pd.Timestamp("2017-02-07") else [15, 14, 13]
+    if day >= pd.Timestamp("2025-04-01"):          # GOES-19 replaced GOES-16 as GOES-East in April 2025 (paper-1 P17)
+        return [19, 18, 16]
     return [16, 18, 17]
 
 
@@ -229,7 +231,7 @@ def load_series(root: Path, sat: int, t0_min: int, n: int, use_flags: bool = Tru
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=["test", "all"], default="test")
+    ap.add_argument("--stage", choices=["test", "all", "forward"], default="test")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--only-selected", action="store_true")
     ap.add_argument("--pre-hours", type=float, default=24.0, help="hours before the peak to cover (default 24)")

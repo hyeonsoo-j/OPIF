@@ -1,0 +1,82 @@
+% Fig 01a v4 (Sec I, Native 1-Column IEEE TGRS, title-free): Solar Flare Ionospheric Impact
+\documentclass[tikz,border=2pt]{standalone}
+\input{tikz_common_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Native 1-column canvas (~8.60 x 4.95 cm) -> crisp 1:1 print scale at \columnwidth
+
+  % Curved planetary ionosphere shells & Earth limb (strictly monochrome grayscale)
+  \begin{scope}
+    \clip (0.12, 0.58) rectangle (8.68, 4.30);
+    % F-region (>150 km, very light gray)
+    \fill[cGrayPale!85]
+      (0.10, 3.24) .. controls (4.40, 3.66) .. (8.70, 3.24)
+      -- (8.70, 3.78) .. controls (4.40, 4.20) .. (0.10, 3.78) -- cycle;
+    \draw[cGrayDark!65, line width=0.45pt]
+      (0.10, 3.78) .. controls (4.40, 4.20) .. (8.70, 3.78)
+      (0.10, 3.24) .. controls (4.40, 3.66) .. (8.70, 3.24);
+
+    % E-region (90-150 km, ultra-light neutral)
+    \fill[cGrayPale!40]
+      (0.10, 2.54) .. controls (4.40, 2.92) .. (8.70, 2.54)
+      -- (8.70, 2.84) .. controls (4.40, 3.22) .. (0.10, 2.84) -- cycle;
+
+    % D-region (60-90 km, enhanced ionization during flare: medium-light gray)
+    \fill[cGray!45]
+      (0.10, 1.70) .. controls (4.40, 2.08) .. (8.70, 1.70)
+      -- (8.70, 2.24) .. controls (4.40, 2.62) .. (0.10, 2.24) -- cycle;
+    \draw[cInk!65, line width=0.55pt]
+      (0.10, 2.24) .. controls (4.40, 2.62) .. (8.70, 2.24)
+      (0.10, 1.70) .. controls (4.40, 2.08) .. (8.70, 1.70);
+
+    % Earth surface limb
+    \fill[cGray!75]
+      (0.10, 0.58) -- (0.10, 0.88) .. controls (4.40, 1.24) .. (8.70, 0.88) -- (8.70, 0.58) -- cycle;
+    \draw[cInk, line width=0.7pt]
+      (0.10, 0.88) .. controls (4.40, 1.24) .. (8.70, 0.88);
+  \end{scope}
+
+  % Altitude labels inside curved layers
+  \node[font=\bfseries\fontsize{6.3}{7.1}\selectfont, text=cTextGray, anchor=west] at (0.22, 3.58) {F ($>$150 km)};
+  \node[font=\fontsize{6.0}{6.8}\selectfont, text=cTextGray, anchor=west] at (0.22, 2.75) {E (90--150 km)};
+  \node[font=\bfseries\fontsize{6.3}{7.1}\selectfont, text=cInk, anchor=west] at (0.22, 2.02) {D (60--90 km)};
+  \node[font=\bfseries\fontsize{6.3}{7.1}\selectfont, text=cInk, anchor=east] at (8.56, 2.02) {Ionized ($e^-\!\uparrow$)};
+
+  % Monochrome Sun & GOES satellite
+  \drawsungray{1.10}{4.92}{0.32}
+  \node[font=\bfseries\fontsize{6.4}{7.2}\selectfont, text=cInk] at (1.10, 4.34) {Sun};
+
+  \drawsatgray{4.40}{5.02}{0.92}
+  \node[font=\bfseries\fontsize{6.4}{7.2}\selectfont, text=cInk, anchor=south] at (4.40, 5.26) {GOES XRS (1-min)};
+  \node[tiny, anchor=south] at (2.70, 5.04) {$\sim$8 min};
+
+  % Monochrome radiation rays: Sun -> GOES -> Ionosphere
+  \draw[arr, line width=0.80pt] (1.60, 4.95) -- (3.76, 5.00);
+  % Soft X-ray ray straight into D-region (solid black)
+  \draw[arr, line width=1.05pt] (1.50, 4.66) -- (4.78, 2.38);
+  \node[font=\bfseries\fontsize{6.3}{7.1}\selectfont, text=cInk, halo, align=center]
+    at (2.82, 4.10) {Soft X-ray\\0.1--0.8 nm};
+  % EUV ray into F-region (dashed dark gray)
+  \draw[arrGray, dashed, line width=0.90pt] (1.58, 4.80) -- (6.90, 3.68);
+  \node[font=\bfseries\fontsize{6.3}{7.1}\selectfont, text=cTextGray, halo, align=center]
+    at (6.30, 4.52) {EUV\\9--31 nm};
+
+  % Ground HF Tx / Rx antennas & radio paths
+  \drawant{1.85}{0.98}{0.90}
+  \drawantrx{6.95}{0.98}{0.90}
+  \node[font=\bfseries\fontsize{6.4}{7.2}\selectfont, text=cInk] at (1.85, 0.76) {Tx};
+  \node[font=\bfseries\fontsize{6.4}{7.2}\selectfont, text=cInk] at (6.95, 0.76) {Rx};
+
+  % Quiet-Sun F-region reflection path (dashed gray)
+  \draw[cGrayDark, dashed, line width=0.78pt, -{Stealth[length=3.8pt,width=2.7pt]}]
+    (2.06, 1.32) -- (4.40, 3.64) -- (6.74, 1.32);
+  \node[tiny, halo] at (4.40, 3.12) {Quiet-Sun HF path};
+
+  % Flare-time D-region absorbed path (bold solid black ending at X)
+  \draw[cInk, line width=1.35pt] (2.06, 1.32) -- (3.00, 2.18);
+  \draw[cInk, line width=1.25pt] (2.90, 2.08) -- (3.10, 2.28) (2.90, 2.28) -- (3.10, 2.08);
+  \node[font=\bfseries\fontsize{6.2}{7.0}\selectfont, text=cInk, halo, align=center]
+    at (4.85, 1.48) {HF 3--30 MHz absorbed\\(short-wave fade-out)};
+\end{tikzpicture}
+\end{document}

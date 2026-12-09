@@ -1,0 +1,208 @@
+% Fig M33 v9 (Sec III-B, Native 1-Column IEEE TGRS unified single-panel, ~8.84 x 5.95 cm)
+% Starts causal timeline at -24 h (no separate pre-24h bar), placing Prior-Day F10.7 as a single
+% daily observation dot inside the same 1-day lookback span with clean pointers to Cards 1-3.
+\documentclass[tikz,border=1.5pt]{standalone}
+\input{tikz_common_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % =========================================================================
+  % TOP CAUSAL TIMELINE AXIS (y = 5.62; starts at -24 h, single dot for F10.7)
+  % =========================================================================
+  \draw[arr, cGrayDark, line width=0.55pt] (0.14, 5.62) -- (8.78, 5.62);
+
+  % [-24 h, -1 h] continuous 23-h XRS-B window bar + pointer to Card 2
+  \draw[cGreenDark!60, line width=1.75pt] (0.36, 5.62) -- (6.08, 5.62);
+  \draw[cGreenDark, line width=0.60pt] (0.36, 5.55) -- (0.36, 5.69);
+  \node[font=\fontsize{4.5}{5.0}\selectfont, text=cGreenDark, anchor=south] at (0.36, 5.71) {$-24\,\mathrm{h}$};
+  \filldraw[fill=cGreenDark!80, draw=cGreenDark!80] (4.38, 5.62) circle (0.032);
+  \draw[arrG, line width=0.62pt] (4.38, 5.62) -- (4.38, 5.28);
+
+  % Prior-Day F10.7 single daily observation dot inside the same 1-day lookback + pointer to Card 1
+  \draw[arrG, line width=0.68pt] (1.52, 5.54) -- (1.52, 5.28);
+  \fill[white] (1.52, 5.62) circle (0.088);
+  \filldraw[fill=cGreenDark, draw=cInk, line width=0.48pt] (1.52, 5.62) circle (0.058);
+  \node[font=\bfseries\fontsize{4.45}{5.0}\selectfont, text=cGreenDark, anchor=south] at (1.52, 5.71) {Prior-day F10.7 (1 obs)};
+
+  % Boundary tick -1 h (-60 m) at exact midpoint between Card 2 (6.04) and Card 3 (6.20)
+  \draw[cInk, line width=0.60pt] (6.12, 5.55) -- (6.12, 5.69);
+  \node[font=\fontsize{4.5}{5.0}\selectfont, text=cInk, anchor=south] at (6.12, 5.71) {$-1\,\mathrm{h}$ ($-60\,\mathrm{m}$)};
+
+  % [-60 m, k] continuous 60-m flare window bar + peak dot + pointer to Card 3
+  \draw[cInk, line width=1.75pt] (6.16, 5.62) -- (8.60, 5.62);
+  \filldraw[fill=cInk, draw=cInk] (7.50, 5.62) circle (0.032);
+  \draw[arr, line width=0.62pt] (7.50, 5.62) -- (7.50, 5.28);
+  \fill[white] (8.12, 5.62) circle (0.072);
+  \filldraw[fill=cOrange, draw=cInk, line width=0.42pt] (8.12, 5.62) circle (0.048);
+  \node[font=\fontsize{4.5}{5.0}\selectfont, text=cOrangeDark, anchor=south] at (8.12, 5.71) {$0$ (peak)};
+  \draw[cInk, line width=0.60pt] (8.60, 5.55) -- (8.60, 5.69);
+  \node[font=\fontsize{4.5}{5.0}\selectfont, text=cInk, anchor=south] at (8.60, 5.71) {$k$};
+
+  % =========================================================================
+  % THREE MULTI-TIMESCALE PHYSICAL REGIME CARDS (y = 3.36..5.28)
+  % =========================================================================
+  % --- Card 1: Prior-Day F10.7 ---
+  \filldraw[fill=cGreenPale!45, draw=cGreenDark, line width=0.64pt] (0.04, 3.36) rectangle (2.56, 5.28);
+  \node[font=\bfseries\fontsize{5.8}{6.4}\selectfont, text=cGreenDark] at (1.30, 5.10)
+    {Prior-Day F10.7};
+  \drawsungreen{0.44}{4.58}{0.19}
+  \node[font=\bfseries\fontsize{5.3}{5.9}\selectfont, text=cInk, anchor=west] at (0.76, 4.76)
+    {$c_{\mathrm{F10.7}}$ ($t{-}1\,\mathrm{d}$)};
+  \node[font=\fontsize{4.7}{5.3}\selectfont, text=cTextGray, anchor=west] at (0.76, 4.54)
+    {10.7 cm (2.8 GHz)};
+  \node[font=\fontsize{4.7}{5.3}\selectfont, text=cTextGray, anchor=west] at (0.76, 4.34)
+    {Full-disk radio proxy};
+
+  \filldraw[fill=white, draw=cGreenDark!65, line width=0.45pt] (0.14, 3.46) rectangle (2.46, 4.14);
+  \node[font=\bfseries\fontsize{4.9}{5.5}\selectfont, text=cGreenDark] at (1.30, 3.99)
+    {Anchors global EUV level};
+  \node[font=\fontsize{4.5}{5.1}\selectfont, text=cTextGray] at (1.30, 3.78)
+    {0.04--0.08 dex background};
+  \node[font=\bfseries\fontsize{4.5}{5.1}\selectfont, text=cGreenDark] at (1.30, 3.58)
+    {86--94\% of SLA gain};
+
+  % --- Card 2: 24-h XRS-B Median ---
+  \filldraw[fill=cGreenPale!25, draw=cGreenDark, line width=0.64pt] (2.72, 3.36) rectangle (6.04, 5.28);
+  \node[font=\bfseries\fontsize{5.8}{6.4}\selectfont, text=cGreenDark] at (4.38, 5.10)
+    {24-h XRS-B Median ($c_{B24}$)};
+
+  \filldraw[fill=white, draw=cGray!85, line width=0.42pt] (2.84, 3.86) rectangle (5.92, 4.92);
+  \fill[cGrayPale!90] (5.48, 3.93) rectangle (5.88, 4.86);
+  \draw[cInk, line width=0.52pt] (2.94, 3.93) -- (2.94, 4.86) (2.94, 3.93) -- (5.88, 3.93);
+  \draw[cGrayDark, densely dotted, line width=0.85pt] plot[smooth] coordinates {
+    (3.72,4.17) (3.86,4.26) (3.98,4.74) (4.10,4.52) (4.24,4.34) (4.42,4.23) (4.60,4.19)
+  };
+  \draw[cInk, line width=0.72pt] plot[smooth] coordinates {
+    (2.98,4.16) (3.24,4.19) (3.52,4.15) (3.72,4.17)
+  };
+  \draw[cInk, line width=0.72pt] plot[smooth] coordinates {
+    (4.60,4.19) (4.88,4.22) (5.16,4.18) (5.48,4.20)
+  };
+  \draw[cGrayDark, densely dashed, line width=0.70pt] plot[smooth] coordinates {
+    (5.48,4.20) (5.64,4.29) (5.78,4.50) (5.86,4.74)
+  };
+  \draw[cGreenDark, dashed, line width=1.00pt] (2.96, 4.20) -- (5.48, 4.20);
+  \draw[cOrangeDark, densely dashed, line width=0.68pt] (5.48, 3.93) -- (5.48, 4.86);
+
+  \node[font=\fontsize{4.25}{4.8}\selectfont, text=cTextGray, anchor=east] at (5.43, 4.76)
+    {Prior spike filtered};
+  \node[font=\bfseries\fontsize{4.5}{5.0}\selectfont, text=cGreenDark, anchor=west] at (3.00, 4.40)
+    {Median floor};
+  \node[font=\fontsize{4.1}{4.6}\selectfont, text=cOrangeDark, align=center] at (5.68, 4.76)
+    {Cutoff};
+
+  \node[font=\bfseries\fontsize{4.8}{5.4}\selectfont, text=cGreenDark] at (4.38, 3.68)
+    {Tracks intra-day coronal floor};
+  \node[font=\fontsize{4.5}{5.1}\selectfont, text=cTextGray] at (4.38, 3.48)
+    {Window $[-24\,\mathrm{h},\,-1\,\mathrm{h}]$, no onset leak};
+
+  % --- Card 3: 60-m Flare Impulse Window ---
+  \filldraw[fill=cGrayPale!65, draw=cInk, line width=0.60pt] (6.20, 3.36) rectangle (8.80, 5.28);
+  \node[font=\bfseries\fontsize{5.8}{6.4}\selectfont, text=cInk] at (7.50, 5.10)
+    {60-m Flare Window};
+
+  \filldraw[fill=white, draw=cGray!85, line width=0.42pt] (6.32, 3.86) rectangle (8.68, 4.92);
+  \draw[cInk, line width=0.52pt] (6.42, 3.93) -- (6.42, 4.86) (6.42, 3.93) -- (8.60, 3.93);
+  \draw[cInk, line width=0.95pt] plot[smooth] coordinates {
+    (6.46,4.04) (6.82,4.06) (7.18,4.08) (7.48,4.17) (7.74,4.44) (7.96,4.72) (8.12,4.77) (8.32,4.60) (8.54,4.44)
+  };
+  \draw[cOrangeDark, dotted, line width=0.65pt] (8.12, 3.93) -- (8.12, 4.77);
+  \filldraw[fill=cOrange, draw=cInk, line width=0.40pt] (8.12, 4.77) circle (0.048);
+  \node[font=\fontsize{4.4}{4.9}\selectfont, text=cInk, anchor=west] at (6.48, 4.72)
+    {X-ray surge};
+  \node[font=\fontsize{4.3}{4.8}\selectfont, text=cTextGray, anchor=west] at (6.48, 4.54)
+    {1--3 dex};
+  \node[font=\bfseries\fontsize{4.3}{4.8}\selectfont, text=cOrangeDark, anchor=west] at (8.18, 4.77)
+    {$t{=}0$};
+
+  \node[font=\bfseries\fontsize{4.8}{5.4}\selectfont, text=cInk] at (7.50, 3.68)
+    {Flare impulse and decay only};
+  \node[font=\fontsize{4.5}{5.1}\selectfont, text=cTextGray] at (7.50, 3.48)
+    {Blind to quiet-Sun EUV level};
+
+  % =========================================================================
+  % CLEAN, UNOBSTRUCTED PLANAR INTERLOCK BUS (ZERO OVERLAPPING TEXT)
+  % =========================================================================
+  \draw[cGreenDark, line width=0.72pt] (1.30, 3.36) -- (1.30, 3.08);
+  \draw[cGreenDark, line width=0.72pt] (4.38, 3.36) -- (4.38, 3.08) -- (0.12, 3.08) -- (0.12, 0.62);
+  \draw[arrG, line width=0.72pt] (0.12, 0.62) -- (0.36, 0.62);
+  \filldraw[fill=cGreenDark, draw=cGreenDark] (1.30, 3.08) circle (0.036);
+
+  \draw[cInk, line width=0.66pt] (7.50, 3.36) -- (7.50, 2.82) -- (1.42, 2.82);
+  \draw[arr, line width=0.66pt] (1.42, 2.82) -- (1.42, 2.46);
+
+  % =========================================================================
+  % LOWER STANDARDIZATION & ARCHITECTURE-MATCHED TENSOR FUSION (y = 0.10..2.60)
+  % =========================================================================
+  % Left Input 1: Converted 60-m X-Ray
+  \filldraw[fill=cGrayPale, draw=cInk, line width=0.58pt] (0.36, 1.56) rectangle (2.48, 2.46);
+  \node[font=\bfseries\fontsize{5.1}{5.7}\selectfont, text=cInk] at (1.42, 2.26)
+    {Converted 60-m X-Ray};
+  \node[font=\fontsize{4.7}{5.3}\selectfont, text=cInk] at (1.42, 1.98)
+    {$\tilde{\mathbf{x}}\in\mathbb{R}^{60}$ ($z$-scored)};
+  \node[font=\fontsize{4.4}{5.0}\selectfont, text=cTextGray] at (1.42, 1.72)
+    {$t = k{-}59,\dots,k$};
+
+  % Left Input 2: Standardized SLA
+  \filldraw[fill=cGreenPale, draw=cGreenDark, line width=0.64pt] (0.36, 0.12) rectangle (2.48, 1.14);
+  \node[font=\bfseries\fontsize{5.1}{5.7}\selectfont, text=cGreenDark] at (1.42, 0.94)
+    {Standardized SLA};
+  \node[font=\fontsize{4.5}{5.1}\selectfont, text=cInk] at (1.42, 0.62)
+    {$\tilde{\mathbf{c}}=[\tilde{c}_{\mathrm{F10.7}},\,\tilde{c}_{B24}]^{\!\top}\!\in\!\mathbb{R}^{2}$};
+  \node[font=\fontsize{4.4}{5.0}\selectfont, text=cTextGray] at (1.42, 0.31)
+    {Train-fold $z$-score};
+
+  % Clean Orthogonal Routing Rails into Dual Branches (x = 2.48..3.18)
+  \draw[arr, line width=0.60pt] (2.48, 2.08) -- (3.18, 2.08);
+  \draw[cInk, line width=0.60pt] (2.71, 2.08) -- (2.71, 0.68);
+  \filldraw[fill=cInk, draw=cInk] (2.71, 2.08) circle (0.036);
+
+  \draw[arrG, line width=0.68pt] (2.48, 0.44) -- (3.18, 0.44);
+  \draw[cGreenDark, line width=0.68pt] (2.92, 0.44) -- (2.92, 1.72);
+  \draw[arrG, line width=0.68pt] (2.92, 1.72) -- (3.18, 1.72);
+  \filldraw[fill=cGreenDark, draw=cGreenDark] (2.92, 0.44) circle (0.036);
+  \draw[white, line width=1.8pt] (2.85, 0.68) -- (2.99, 0.68);
+  \draw[arr, line width=0.60pt] (2.71, 0.68) -- (3.18, 0.68);
+
+  % --- Upper Branch: Sequential Path (generous 0.25 cm title margin) ---
+  \filldraw[fill=white, draw=cInk, line width=0.56pt] (3.18, 1.40) rectangle (8.80, 2.60);
+  \node[font=\bfseries\fontsize{5.0}{5.6}\selectfont, text=cInk, anchor=west] at (3.30, 2.43)
+    {Sequential Path: GRU-z, RNN, LSTM, Transformer};
+
+  \filldraw[fill=cGrayPale, draw=cInk, line width=0.42pt] (3.32, 1.98) rectangle (5.44, 2.19);
+  \node[font=\fontsize{4.5}{5.0}\selectfont, text=cInk] at (4.38, 2.085)
+    {$\tilde{x}_{k-59}\quad\cdots\quad\tilde{x}_{k}$};
+  \filldraw[fill=cGreenPale, draw=cGreenDark, line width=0.42pt] (3.32, 1.75) rectangle (5.44, 1.96);
+  \node[font=\fontsize{4.4}{4.9}\selectfont, text=cGreenDark] at (4.38, 1.855)
+    {$\tilde{c}_{\mathrm{F10.7}}$ broadcast $\times 60$};
+  \filldraw[fill=cGreenPale!65, draw=cGreenDark, line width=0.42pt] (3.32, 1.52) rectangle (5.44, 1.73);
+  \node[font=\fontsize{4.4}{4.9}\selectfont, text=cGreenDark] at (4.38, 1.625)
+    {$\tilde{c}_{B24}$ broadcast $\times 60$};
+
+  \draw[arrO, line width=0.68pt] (5.44, 1.85) -- (5.78, 1.85);
+  \filldraw[fill=cOrangePale!65, draw=cOrangeDark, line width=0.60pt] (5.78, 1.52) rectangle (8.68, 2.19);
+  \node[font=\bfseries\fontsize{4.8}{5.4}\selectfont, text=cInk] at (7.23, 1.99)
+    {$\mathbf{u}_t = [\tilde{x}_t,\,\tilde{c}_{\mathrm{F10.7}},\,\tilde{c}_{B24}]^{\!\top}$};
+  \node[font=\bfseries\fontsize{4.7}{5.3}\selectfont, text=cOrangeDark] at (7.23, 1.68)
+    {Input Tensor $(60,\,3)$};
+
+  % --- Lower Branch: Direct Regressive Path (generous 0.22 cm title margin, no 63-D clutter) ---
+  \filldraw[fill=white, draw=cInk, line width=0.56pt] (3.18, 0.10) rectangle (8.80, 1.26);
+  \node[font=\bfseries\fontsize{5.0}{5.6}\selectfont, text=cInk, anchor=west] at (3.30, 1.09)
+    {Direct Path: FCN-z (Band-Specific MLP)};
+
+  \filldraw[fill=cGrayPale, draw=cInk, line width=0.45pt] (3.32, 0.36) rectangle (4.62, 0.76);
+  \node[font=\fontsize{4.6}{5.2}\selectfont, text=cInk] at (3.97, 0.56)
+    {$\tilde{\mathbf{x}}^{\!\top}$ (60-D)};
+  \filldraw[fill=cGreenPale, draw=cGreenDark, line width=0.45pt] (4.62, 0.36) rectangle (5.44, 0.76);
+  \node[font=\bfseries\fontsize{4.6}{5.2}\selectfont, text=cGreenDark] at (5.03, 0.56)
+    {$\tilde{\mathbf{c}}^{\!\top}$ (2-D)};
+
+  \draw[arrO, line width=0.68pt] (5.44, 0.56) -- (5.78, 0.56);
+  \filldraw[fill=cOrangePale!65, draw=cOrangeDark, line width=0.60pt] (5.78, 0.24) rectangle (8.68, 0.88);
+  \node[font=\bfseries\fontsize{4.8}{5.4}\selectfont, text=cInk] at (7.23, 0.69)
+    {$\mathbf{u}_{\mathrm{FCN}} = [\tilde{\mathbf{x}}^{\!\top},\,\tilde{\mathbf{c}}^{\!\top}]^{\!\top}$};
+  \node[font=\bfseries\fontsize{4.7}{5.3}\selectfont, text=cOrangeDark] at (7.23, 0.40)
+    {Input Vector $62$-D};
+\end{tikzpicture}
+\end{document}

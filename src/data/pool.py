@@ -52,6 +52,17 @@ Environment switches (set by run.py):
                              scripts/build_goes_ops.py), passed through the same fitted converter. Never used for fitting;
                              ops_index() gives their pool indices, dataset rows, twins and variants ("asis" time stamps and,
                              if a satellite has a non-zero lag, "aligned"); the driver saves the predictions as oofO_*.
+    FISM_PREDICT_NEXT        1 (needs a GOES input and FISM_ISSUE_DELAY=0; paper-1 P13, 2026-11-27): append rows whose input is
+                             the GOES window ending at the NEXT declared maximum of a rebuilt test flare or of a flare outside
+                             the isolation rule (FISM_GOES_NEXT, data/processed/events_goes_next.npz from
+                             scripts/build_goes_next.py), passed through the same fitted converter. Never used for fitting;
+                             next_index() gives their pool indices, dataset rows, kind, declaration minute and maximum minute;
+                             the driver saves the predictions as oofX_* (the forecast issued at that declaration).
+    FISM_PREDICT_FORWARD     1 (needs FISM_ISSUE_DELAY=0; paper-1 P17, 2026-11-30): append the flares of a SEPARATE events file
+                             (FISM_FORWARD_EVENTS, default data/processed/events_forward.npz from scripts/download/build_events.py
+                             --stage forward: solar cycle 25 flares after the end of the dataset), with the same input variant and,
+                             for goes_conv*, the same fitted converter. Never used for fitting; forward_index() gives their pool
+                             indices, rows of the forward file and the isolation flag; the driver saves the predictions as oofF_*.
 """
 from __future__ import annotations
 
@@ -69,6 +80,10 @@ ROOT = Path(__file__).resolve().parents[2]
 _EXTRA = {"idx": np.array([], dtype=int), "rows": np.array([], dtype=int), "fold": np.array([], dtype=int)}      # set by load_full()
 _OPS = {"idx": np.array([], dtype=int), "rows": np.array([], dtype=int), "twin": np.array([], dtype=int),
         "kind": np.array([], dtype=str), "variant": np.array([], dtype=str)}                                       # set by load_full()
+_NEXT = {"idx": np.array([], dtype=int), "rows": np.array([], dtype=int), "kind": np.array([], dtype=str),
+         "t_decl": np.array([], dtype=int), "t_max": np.array([], dtype=int)}                                       # set by load_full()
+_FWD = {"idx": np.array([], dtype=int), "rows": np.array([], dtype=int), "selected": np.array([], dtype=bool),
+        "event_id": np.array([], dtype=str)}                                                                       # set by load_full()
 
 
 def issue_delay() -> int:
@@ -92,6 +107,54 @@ def ops_index() -> dict:
     index of the same flare with the science-quality input), kind ("test" / "outside"), variant ("asis" / "aligned")."""
     load_full()
     return dict(_OPS)
+
+
+def next_index() -> dict:
+    """Rows with the window ending at the next declared maximum (FISM_PREDICT_NEXT=1), else empty arrays: idx (pool indices),
+    rows (dataset rows of the flare whose forecast is replaced), kind ("test" / "outside"), t_decl and t_max (minutes after
+    that flare's dataset peak at which the next maximum is declared and at which it lies)."""
+    load_full()
+    return dict(_NEXT)
+
+
+def forward_index() -> dict:
+    """Rows of the forward events file (FISM_PREDICT_FORWARD=1), else empty arrays: idx (pool indices), rows (rows of that file),
+    selected (passes the isolation rule), event_id."""
+    load_full()
+    return dict(_FWD)
+
+
+def _forward_rows(xkey: str, conv, cv_) -> dict:
+    """Input windows, targets and context columns of the forward events file, in the input variant of the run."""
+    path = Path(os.environ.get("FISM_FORWARD_EVENTS", "") or ROOT / "data/processed/events_forward.npz")
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found - FISM_PREDICT_FORWARD=1 needs scripts/download/build_events.py --stage forward")
+    f = np.load(path, allow_pickle=False)
+    Xf = f[xkey].astype(np.float64)
+    if conv:
+        xb, xa = f["X_goes_b"].astype(np.float64), f["X_goes_a"].astype(np.float64)
+        ok_b = np.all(np.isfinite(xb) & (xb > 0), axis=1)
+        Xf = np.full_like(xb, np.nan)
+        if ok_b.any():
+            Xf[ok_b] = 10 ** cv_.predict_log(xb[ok_b], xa[ok_b])
+    Yf = f["Y"].astype(np.float64)
+    ok = np.all(np.isfinite(Xf) & (Xf > 0), axis=1) & np.all(np.isfinite(Yf) & (Yf > 0), axis=(1, 2))
+    rows = np.where(ok)[0]
+    rows = rows[np.argsort(pd.to_datetime(f["peak"][rows].astype(str)).values, kind="stable")]
+    ctx = {k: f[k][rows].astype(np.float64) for k in ("f107_adj", "bg_goes_b_24h") if k in f.files}
+    return dict(rows=rows, X=Xf[rows], Y=Yf[rows], cls=f["cls"][rows].astype(str), peak=f["peak"][rows].astype(str),
+                event_id=f["event_id"][rows].astype(str), selected=f["selected"][rows].astype(bool), ctx=ctx)
+
+
+def _goes_next(eid: np.ndarray) -> dict:
+    """Windows ending at the next declared maximum (scripts/build_goes_next.py), aligned with the dataset rows."""
+    path = Path(os.environ.get("FISM_GOES_NEXT", "") or ROOT / "data/processed/events_goes_next.npz")
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found - FISM_PREDICT_NEXT=1 needs scripts/build_goes_next.py")
+    g = np.load(path, allow_pickle=False)
+    if not np.array_equal(g["event_id"].astype(str), np.asarray(eid).astype(str)):
+        raise ValueError(f"{path} was built from another dataset (event ids differ) - rebuild it with scripts/build_goes_next.py")
+    return {k: g[k] for k in ("has_next", "t_decl", "t_max", "xrsb_next", "xrsa_next")}
 
 
 def _goes_ops(eid: np.ndarray) -> dict:
@@ -329,6 +392,29 @@ def load_full():
                 if okb[i] and np.all(np.isfinite(Xo[i]) & (Xo[i] > 0)):
                     ops["rows"].append(i); ops["twin"].append(tw); ops["kind"].append(kind); ops["variant"].append(vname); ops["X"].append(Xo[i])
     ops_rows = np.array(ops["rows"], dtype=int)
+    nxt = dict(rows=[], kind=[], X=[], t_decl=[], t_max=[])
+    if os.environ.get("FISM_PREDICT_NEXT", "0") == "1":      # windows ending at the next declared maximum: predicted, never fitted
+        if xkey != "X_goes_b" or kd:
+            raise ValueError("FISM_PREDICT_NEXT=1 needs a GOES input (goes_b, goes_conv, goes_convnn) and FISM_ISSUE_DELAY=0")
+        g = _goes_next(eid)
+        cand = [(int(rowL[k]), "test") for k in np.where(latis_ok)[0]] + [(int(i), "outside") for i in ex]
+        for i, kind in cand:
+            if not bool(g["has_next"][i]):
+                continue
+            xb, xa = g["xrsb_next"][i:i + 1].astype(np.float64), g["xrsa_next"][i:i + 1].astype(np.float64)
+            if not np.all(np.isfinite(xb) & (xb > 0)):
+                continue
+            xn = 10 ** cv_.predict_log(xb, xa) if conv else xb
+            if np.all(np.isfinite(xn) & (xn > 0)):
+                nxt["rows"].append(i); nxt["kind"].append(kind); nxt["X"].append(xn[0])
+                nxt["t_decl"].append(int(g["t_decl"][i])); nxt["t_max"].append(int(g["t_max"][i]))
+    next_rows = np.array(nxt["rows"], dtype=int)
+    fw = None
+    if os.environ.get("FISM_PREDICT_FORWARD", "0") == "1":   # forward flares (separate file): predicted, never fitted
+        if kd:
+            raise ValueError("FISM_PREDICT_FORWARD=1 needs FISM_ISSUE_DELAY=0")
+        fw = _forward_rows(xkey, conv, cv_ if conv else None)
+    n_fw = 0 if fw is None else len(fw["rows"])
     cat = pd.read_csv(ROOT / "data/processed/flare_catalogue.csv", parse_dates=["start", "peak", "end"])
     hek = _hek_locations()
     rows_d = d["row"] if "row" in d.files else None
@@ -346,7 +432,15 @@ def load_full():
     if len(ops_rows):
         parts.append(_meta_rows(Xops, d["cls"][ops_rows], peak.values[ops_rows], None if rows_d is None else rows_d[ops_rows], cat, hek,
                                 R0 + len(rest) + len(ex)))
+    Xnext = np.stack(nxt["X"]) if len(next_rows) else np.zeros((0, Xd.shape[1]))
+    if len(next_rows):
+        parts.append(_meta_rows(Xnext, d["cls"][next_rows], peak.values[next_rows], None if rows_d is None else rows_d[next_rows], cat, hek,
+                                R0 + len(rest) + len(ex) + len(ops_rows)))
+    if n_fw:
+        parts.append(_meta_rows(fw["X"], fw["cls"], pd.to_datetime(fw["peak"]).values, None, cat, hek,
+                                R0 + len(rest) + len(ex) + len(ops_rows) + len(next_rows)))
     meta = pd.concat(parts, ignore_index=True)
+    n_nx = R0 + len(rest) + len(ex) + len(ops_rows) + len(next_rows)       # end of the next rows (forward rows follow)
     for extra in ("f107_adj", "bg_goes_b_24h"):          # optional context features
         if extra in d.files:
             col = np.full(len(meta), np.nan)
@@ -356,16 +450,28 @@ def load_full():
                     col[k] = col[96 + k] = d[extra][i]
             col[R0:R0 + len(rest)] = d[extra][rest]
             col[R0 + len(rest):R0 + len(rest) + len(ex)] = d[extra][ex]
-            col[R0 + len(rest) + len(ex):] = d[extra][ops_rows]
+            col[R0 + len(rest) + len(ex):R0 + len(rest) + len(ex) + len(ops_rows)] = d[extra][ops_rows]
+            col[R0 + len(rest) + len(ex) + len(ops_rows):n_nx] = d[extra][next_rows]
+            if n_fw and extra in fw["ctx"]:
+                col[n_nx:n_nx + n_fw] = fw["ctx"][extra]
             meta[extra] = col
     meta["peak_time"] = pd.to_datetime(meta["peak_time"])
-    X = np.concatenate([X96, XL, Xd[rest], Xd[ex], Xops]).astype(np.float64)
-    Y = np.concatenate([Y96, YL, d["Y"][rest], d["Y"][ex], d["Y"][ops_rows]]).astype(np.float64)
+    Xfw = fw["X"] if n_fw else np.zeros((0, Xd.shape[1]))
+    Yfw = fw["Y"] if n_fw else np.zeros((0,) + d["Y"].shape[1:])
+    X = np.concatenate([X96, XL, Xd[rest], Xd[ex], Xops, Xnext, Xfw]).astype(np.float64)
+    Y = np.concatenate([Y96, YL, d["Y"][rest], d["Y"][ex], d["Y"][ops_rows], d["Y"][next_rows], Yfw]).astype(np.float64)   # next rows: placeholder targets
     names = list(ev96) + [f"{e}|latis" for e in ev96] + [str(eid[i]) for i in rest] + [f"{eid[i]}|extra" for i in ex] \
-        + [f"{eid[i]}|ops-{v}" for i, v in zip(ops_rows, ops["variant"])]
+        + [f"{eid[i]}|ops-{v}" for i, v in zip(ops_rows, ops["variant"])] + [f"{eid[i]}|next" for i in next_rows] \
+        + ([f"{e}|forward" for e in fw["event_id"]] if n_fw else [])
     _EXTRA["idx"], _EXTRA["rows"], _EXTRA["fold"] = R0 + len(rest) + np.arange(len(ex)), ex, ex_fold
     _OPS.update(idx=R0 + len(rest) + len(ex) + np.arange(len(ops_rows)), rows=ops_rows, twin=np.array(ops["twin"], dtype=int),
                 kind=np.array(ops["kind"], dtype=str), variant=np.array(ops["variant"], dtype=str))
+    _NEXT.update(idx=R0 + len(rest) + len(ex) + len(ops_rows) + np.arange(len(next_rows)), rows=next_rows,
+                 kind=np.array(nxt["kind"], dtype=str), t_decl=np.array(nxt["t_decl"], dtype=int), t_max=np.array(nxt["t_max"], dtype=int))
+    if n_fw:
+        _FWD.update(idx=n_nx + np.arange(n_fw), rows=fw["rows"], selected=fw["selected"], event_id=fw["event_id"])
+    else:
+        _FWD.update(idx=np.array([], dtype=int), rows=np.array([], dtype=int), selected=np.array([], dtype=bool), event_id=np.array([], dtype=str))
     tr = np.array(sorted(pos[i] for i in tr), dtype=int)
     if train_extra_fold() != "":                             # P9: the flares outside the rule of one fold join the training rows
         tr = np.concatenate([tr, _EXTRA["idx"][ex_fold == int(train_extra_fold())]])
@@ -393,6 +499,11 @@ def describe() -> str:
         bits.append(f"+ {len(_OPS['idx'])} twin rows with the operational GOES input ("
                     + "; ".join(f"{v}: {int(((_OPS['variant'] == v) & (_OPS['kind'] == 'test')).sum())} test, "
                                 f"{int(((_OPS['variant'] == v) & (_OPS['kind'] == 'outside')).sum())} outside the rule" for v in vs) + "; predicted only)")
+    if len(_NEXT["idx"]):
+        bits.append(f"+ {len(_NEXT['idx'])} rows with the window ending at the next declared maximum ("
+                    f"{int((_NEXT['kind'] == 'test').sum())} test, {int((_NEXT['kind'] == 'outside').sum())} outside the rule; predicted only)")
+    if len(_FWD["idx"]):
+        bits.append(f"+ {len(_FWD['idx'])} forward flares ({int(_FWD['selected'].sum())} passing the isolation rule; predicted only)")
     bits += [f"exclude_near_test_h={os.environ.get('FISM_EXCLUDE_NEAR_TEST_H', '0')}",
              f"exclude_random_n={os.environ.get('FISM_EXCLUDE_RANDOM_N', '0')}",
              f"exclude_same_ar={os.environ.get('FISM_EXCLUDE_SAME_AR', '0')}",

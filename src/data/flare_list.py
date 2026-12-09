@@ -113,7 +113,42 @@ def apply_selection(cat: pd.DataFrame, pre_min: int = 60, post_min: int = 180, s
     return cat
 
 
+FORWARD_START = pd.Timestamp("2023-03-31 00:00:00")      # paper-1 P17 (decisions.md 2026-11-30): solar cycle 25 forward test
+FORWARD_END = pd.Timestamp("2026-10-31 23:59:59")
+
+
+def build_forward_catalogue(fname: str = "hek_swpc_mx_2023_2026.csv") -> pd.DataFrame:
+    """M/X flares of the HEK SWPC records after the dataset (FORWARD_START..FORWARD_END), de-duplicated as build_catalogue(),
+    with the isolation rule applied on the joined catalogue (2003-2023 + forward) so the boundary is handled. The HEK file
+    (scripts/download/fetch_hek_forward.py) must cover a few days before FORWARD_START and some hours after FORWARD_END."""
+    old = build_catalogue()
+    new = load_hek(fname)
+    new = new[new.peak > END_DATE].copy()
+    new = new[new.cls.str[0].isin(["M", "X"])]
+    new["peak_flux"] = new.cls.map(class_value)
+    new = new.sort_values("peak").reset_index(drop=True)
+    keep, last = [], None
+    for r in new.itertuples():
+        if last is not None and r.cls == last.cls and abs((r.peak - last.peak).total_seconds()) <= 120:
+            continue
+        keep.append(r.Index)
+        last = r
+    new = new.loc[keep].reset_index(drop=True)
+    new["event_id"] = new.peak.dt.strftime("%Y%m%d") + "_" + new.cls
+    joined = apply_selection(pd.concat([old, new], ignore_index=True).sort_values("peak").reset_index(drop=True))
+    fwd = joined[(joined.peak >= FORWARD_START) & (joined.peak <= FORWARD_END)].reset_index(drop=True)
+    return fwd
+
+
 if __name__ == "__main__":
+    import sys
+    if "--forward" in sys.argv:
+        fwd = build_forward_catalogue()
+        fwd.to_csv(ROOT / "data/processed/flare_catalogue_forward.csv", index=False)
+        print(f"forward catalogue {FORWARD_START.date()}..{FORWARD_END.date()}: {len(fwd)} M/X flares (X: {(fwd.cls.str[0] == 'X').sum()}), "
+              f"passing the isolation rule: {int(fwd.selected.sum())} (X: {int((fwd.selected & (fwd.cls.str[0] == 'X')).sum())})")
+        print("per year:", fwd.groupby(fwd.peak.dt.year).size().to_dict())
+        sys.exit(0)
     cat = build_catalogue()
     sel = apply_selection(cat)
     print("catalogue M/X 2003-01..2023-03:", len(cat), "(X:", (cat.cls.str[0] == "X").sum(), ")")

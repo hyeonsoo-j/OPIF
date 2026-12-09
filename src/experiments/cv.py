@@ -92,6 +92,14 @@ def static_features(names, meta: pd.DataFrame, idx: np.ndarray) -> np.ndarray:
             cols.append(meta.hgs_lon.notna().values.astype(float))
         elif n == "hgs_lon":
             cols.append(np.nan_to_num(meta.hgs_lon.values.astype(float) / 90.0, nan=0.0))
+        elif n == "f107_log":                   # paper-1 P14: log10 daily F10.7 (adjusted, last measurement before the flare day)
+            v = np.log10(meta["f107_adj"].values.astype(float))
+            bad = int(np.isnan(v).sum())
+            if bad:                             # no silent median filling for this feature
+                print(f"[cv] WARNING f107_log: {bad} rows without F10.7 - filled with the median "
+                      "(build the events file with scripts/add_f107_lisird.py)", flush=True)
+                v = np.nan_to_num(v, nan=float(np.nanmedian(v)))
+            cols.append(v)
         else:
             v = meta[n].values.astype(float)
             if n == "bg_goes_b_24h":            # flux -> log10 (full protocol only)
@@ -348,7 +356,11 @@ def run_specs(exp_id: str, specs: list[dict], seeds=(0, 1, 2), workers: int = 2,
         ex_idx, ex_rows = pool.extra_index()          # flares outside the isolation rule (FISM_PREDICT_EXTRA=1), else empty
         ops = pool.ops_index()                        # twin rows with the operational GOES input (FISM_PREDICT_OPS=1), else empty
         ops_idx = ops["idx"]
-        splits = [(0, tr, va, np.concatenate([te, te_latis, ex_idx, ops_idx]).astype(int))]
+        nxt = pool.next_index()                       # rows with the window ending at the next declared maximum (FISM_PREDICT_NEXT=1)
+        nxt_idx = nxt["idx"]
+        fwd = pool.forward_index()                    # forward flares of a separate events file (FISM_PREDICT_FORWARD=1)
+        fwd_idx = fwd["idx"]
+        splits = [(0, tr, va, np.concatenate([te, te_latis, ex_idx, ops_idx, nxt_idx, fwd_idx]).astype(int))]
         print(f"[{exp_id}] {pool.describe()}", flush=True)
         if len(ex_idx):
             fold, txf = pool.extra_fold(), pool.train_extra_fold()
@@ -357,6 +369,12 @@ def run_specs(exp_id: str, specs: list[dict], seeds=(0, 1, 2), workers: int = 2,
         if len(ops_idx):
             pd.DataFrame(dict(pool_index=ops_idx, dataset_row=ops["rows"], event=[names_all[i].split("|")[0] for i in ops_idx], kind=ops["kind"],
                               variant=ops["variant"], twin_pool_index=ops["twin"])).to_csv(out / "ops_rows.csv", index=False)
+        if len(nxt_idx):
+            pd.DataFrame(dict(pool_index=nxt_idx, dataset_row=nxt["rows"], event=[names_all[i].split("|")[0] for i in nxt_idx], kind=nxt["kind"],
+                              t_decl=nxt["t_decl"], t_max=nxt["t_max"])).to_csv(out / "next_rows.csv", index=False)
+        if len(fwd_idx):
+            pd.DataFrame(dict(pool_index=fwd_idx, forward_row=fwd["rows"], event=fwd["event_id"], selected=fwd["selected"])).to_csv(
+                out / "forward_rows.csv", index=False)
     else:
         splits = list(cv_splits(n_folds, fold_scheme))
     if folds is not None:
@@ -412,6 +430,16 @@ def run_specs(exp_id: str, specs: list[dict], seeds=(0, 1, 2), workers: int = 2,
                     oofO = np.full((len(ops_idx), N_OUT, 4), np.nan)
                     oofO[np.searchsorted(ops_idx, te[mo])] = p[mo]
                     np.save(out / f"oofO_{name}_s{seed}.npy", oofO.astype(np.float32))
+                if len(nxt_idx):                  # forecasts issued at the next declared maximum -> oofX_*
+                    mn = np.isin(te, nxt_idx)
+                    oofX = np.full((len(nxt_idx), N_OUT, 4), np.nan)
+                    oofX[np.searchsorted(nxt_idx, te[mn])] = p[mn]
+                    np.save(out / f"oofX_{name}_s{seed}.npy", oofX.astype(np.float32))
+                if len(fwd_idx):                  # forward flares (solar cycle 25, separate file) -> oofF_*
+                    mf = np.isin(te, fwd_idx)
+                    oofF = np.full((len(fwd_idx), N_OUT, 4), np.nan)
+                    oofF[np.searchsorted(fwd_idx, te[mf])] = p[mf]
+                    np.save(out / f"oofF_{name}_s{seed}.npy", oofF.astype(np.float32))
             if "_val_pred" in info:          # full protocol: validation predictions -> val_<name>_s<seed>.npz
                 np.savez_compressed(out / f"val_{name}_s{seed}.npz", idx=info.pop("_val_idx"),
                                     pred_log=info.pop("_val_pred").astype(np.float32))

@@ -152,8 +152,21 @@ def test_events() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+FORWARD_ROW0 = 10000       # rows of the forward catalogue start here, so event keys never collide with the 2003-2023 catalogue
+
+
+def _catalogue_forward() -> pd.DataFrame:
+    """Solar cycle 25 catalogue after the end of the dataset (paper-1 P17; src/data/flare_list.py --forward)."""
+    c = pd.read_csv(ROOT / "data/processed/flare_catalogue_forward.csv", parse_dates=["start", "peak", "end"])
+    c = c.reset_index(drop=True)
+    c["row"] = FORWARD_ROW0 + np.arange(len(c))
+    c["key"] = [f"r{r:05d}_{e}" for r, e in zip(c.row, c.event_id)]
+    return c
+
+
 def load_events(stage: str = "test", limit: int | None = None, only_selected: bool = False) -> pd.DataFrame:
-    """stage 'test' -> 96 Zenodo test events; 'all' -> every M/X catalogue row 2003-2023 (+ test_k)."""
+    """stage 'test' -> 96 Zenodo test events; 'all' -> every M/X catalogue row 2003-2023 (+ test_k);
+    'forward' -> every M/X row of the forward catalogue (test_k = -1)."""
     if stage == "test":
         ev = test_events()
     elif stage == "all":
@@ -163,6 +176,11 @@ def load_events(stage: str = "test", limit: int | None = None, only_selected: bo
         ev["test_k"] = ev["test_k"].fillna(-1).astype(int)
         if only_selected:
             ev = ev[ev.selected | (ev.test_k >= 0)]
+    elif stage == "forward":
+        ev = _catalogue_forward()
+        ev["test_k"] = -1
+        if only_selected:
+            ev = ev[ev.selected]
     else:
         raise ValueError(stage)
     ev = ev.sort_values("peak").reset_index(drop=True)

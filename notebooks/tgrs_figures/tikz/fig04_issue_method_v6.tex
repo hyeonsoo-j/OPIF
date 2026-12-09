@@ -1,0 +1,104 @@
+% Fig 04 v6 (Sec III-D, Native 1-Column IEEE TGRS single-panel, ~8.84 cm x 5.05 cm):
+% Title-free Operational Trigger & Handover Diagram (4-h GOES XRS-B stream + sliding 60-m windows,
+% 2011-03-08 M1.3; removes redundant Panel (b) zoomed peak confirmation and its dotted zoom box).
+\documentclass[tikz,border=2pt]{standalone}
+\input{tikz_common_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % =========================================================================
+  % SINGLE PANEL: Stacked Stream + Sliding Windows (x = 1.15..8.65, y = 5.22..9.60)
+  % =========================================================================
+
+  % Shaded pre-peak 1st window [-60..0] inside upper stream zone (y = 7.06..9.56)
+  \fill[cGrayPale] (1.150, 7.060) rectangle (3.025, 9.560);
+  \node[font=\fontsize{5.4}{6.2}\selectfont, text=cTextGray, align=center] at (2.087, 7.36) {1st 60-m\\window};
+
+  % Horizontal 1e-5 threshold & r = 2x F_min rise guide before 2nd flare (monochrome)
+  \draw[cGray, dashed, line width=0.65pt] (1.150, 8.530) -- (8.650, 8.530);
+  \node[font=\fontsize{5.3}{6.0}\selectfont, text=cTextGray, halo, anchor=south east] at (8.62, 8.590) {Threshold $10^{-5}$ W m$^{-2}$};
+  \draw[cTextGray, dotted, line width=0.80pt] (4.525, 8.029) -- (5.248, 8.029);
+  \node[font=\fontsize{5.2}{6.0}\selectfont, text=cTextGray, halo, anchor=south] at (4.614, 8.069) {$2\!\times\!F_{\min}$ ($r=2$)};
+
+  % Continuous vertical trigger/handover lines spanning from stream down into tracks
+  \draw[cOrange, line width=0.90pt] (3.088, 5.220) -- (3.088, 9.560);
+  \draw[cOrangeDark, dashed, line width=0.80pt] (3.337, 5.220) -- (3.337, 9.560);
+  \draw[cInk, line width=0.85pt] (5.869, 5.220) -- (5.869, 9.560);
+
+  % Exact real GOES XRS-B curve (2011-03-08 M1.3)
+  \draw[cInk, line width=1.05pt, line join=round]
+    plot coordinates {
+      (1.150,7.786) (1.244,7.797) (1.338,7.802) (1.431,7.787) (1.525,7.765) (1.619,7.744)
+      (1.712,7.724) (1.806,7.767) (1.900,7.843) (1.994,7.962) (2.087,7.983) (2.181,7.943)
+      (2.275,7.899) (2.369,7.872) (2.462,7.836) (2.556,7.798) (2.650,7.764) (2.713,7.745)
+      (2.744,7.746) (2.775,7.781) (2.806,7.785) (2.838,7.778) (2.869,7.766) (2.900,7.824)
+      (2.931,8.051) (2.962,8.231) (2.994,8.610) (3.025,8.956) (3.056,8.870) (3.088,8.681)
+      (3.119,8.516) (3.150,8.380) (3.181,8.269) (3.212,8.174) (3.244,8.093) (3.275,8.022)
+      (3.306,7.960) (3.337,7.901) (3.369,7.847) (3.400,7.799) (3.431,7.758) (3.463,7.721)
+      (3.494,7.692) (3.525,7.667) (3.556,7.655) (3.588,7.659) (3.619,7.669) (3.650,7.675)
+      (3.681,7.694) (3.775,7.746) (3.869,7.790) (3.962,7.776) (4.056,7.748) (4.150,7.710)
+      (4.244,7.672) (4.337,7.655) (4.431,7.611) (4.525,7.587) (4.619,7.614) (4.712,7.659)
+      (4.806,7.635) (4.900,7.598) (4.994,7.641) (5.088,7.743) (5.181,7.866) (5.275,8.139)
+      (5.369,8.520) (5.462,8.789) (5.525,8.887) (5.556,8.925) (5.587,8.947) (5.619,8.962)
+      (5.650,8.973) (5.681,8.982) (5.713,8.991) (5.744,9.002) (5.775,9.012) (5.806,9.019)
+      (5.838,9.018) (5.869,9.016) (5.900,9.012) (5.931,9.008) (5.962,9.003) (5.994,8.992)
+      (6.025,8.974) (6.056,8.958) (6.088,8.942) (6.119,8.931) (6.150,8.909) (6.181,8.885)
+      (6.213,8.859) (6.244,8.833) (6.275,8.810) (6.306,8.791) (6.400,8.722) (6.494,8.663)
+      (6.587,8.612) (6.681,8.538) (6.775,8.488) (6.869,8.415) (6.963,8.351) (7.056,8.317)
+      (7.150,8.379) (7.244,8.271) (7.337,8.202) (7.431,8.161) (7.525,8.120) (7.619,8.078)
+      (7.712,8.043) (7.806,8.006) (7.900,8.008) (7.994,8.373) (8.088,8.238) (8.181,8.141)
+      (8.275,8.063) (8.369,7.998) (8.462,7.945) (8.556,7.908) (8.619,7.884)
+    };
+
+  % Peak markers
+  \filldraw[fill=cOrange, draw=cInk, line width=0.5pt] (3.025, 9.031) -- (2.950, 9.166) -- (3.100, 9.166) -- cycle;
+  \filldraw[fill=cInk, draw=cInk, line width=0.5pt]    (5.806, 9.098) -- (5.731, 9.233) -- (5.881, 9.233) -- cycle;
+
+  % Top callouts on upper stream
+  \node[font=\bfseries\fontsize{5.4}{6.2}\selectfont, text=cOrangeDark, halo, anchor=west]
+    at (3.148, 9.48) {Decl. $+2$ (own)};
+  \node[font=\bfseries\fontsize{5.3}{6.1}\selectfont, text=cOrangeDark, halo, anchor=west]
+    at (3.397, 9.04) {Reissue $+10$};
+  \node[font=\bfseries\fontsize{5.4}{6.2}\selectfont, text=cInk, halo, anchor=west]
+    at (5.929, 9.48) {Decl. $+91$ (next)};
+
+  % Left Y-axis for upper stream + separator rule
+  \draw[cInk, line width=0.70pt] (1.150, 7.060) -- (1.150, 9.600);
+  \draw[cGray!90, line width=0.60pt] (1.150, 7.060) -- (8.650, 7.060);
+  \foreach \yy/\lab in {7.060/{$10^{-6}$}, 8.530/{$10^{-5}$}} {
+    \draw[cInk, line width=0.55pt] (1.07, \yy) -- (1.15, \yy);
+    \node[font=\fontsize{5.8}{6.6}\selectfont, text=cTextGray, anchor=east] at (1.04, \yy) {\lab};
+  }
+  \node[font=\fontsize{6.0}{6.8}\selectfont, text=cTextGray, rotate=90] at (0.28, 8.33) {XRS-B (W m$^{-2}$)};
+
+  % --- Attached Lower Zone: Sliding 60-min Windows & Active Forecast Bars (y = 5.22..7.00) ---
+  % Track 1: 1st Forecast (+2 m)
+  \filldraw[fill=cGrayPale, draw=cTextGray, line width=0.50pt, dashed] (1.181, 6.520) rectangle (3.025, 6.800);
+  \node[font=\fontsize{4.6}{5.4}\selectfont, text=cTextGray] at (2.103, 6.660) {60m ($-59\dots 0$)};
+  \filldraw[fill=cOrangeLight, draw=cInk, line width=0.60pt] (3.088, 6.480) rectangle (3.337, 6.840);
+  \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=east] at (1.06, 6.660) {1st ($+2$)};
+
+  % Track 2: +10 Reissue
+  \filldraw[fill=cGrayPale, draw=cTextGray, line width=0.50pt, dashed] (1.494, 5.980) rectangle (3.337, 6.260);
+  \node[font=\fontsize{4.5}{5.3}\selectfont, text=cTextGray] at (2.416, 6.120) {60m ($-49\dots +10$)};
+  \filldraw[fill=cOrange, draw=cInk, line width=0.60pt] (3.337, 5.940) rectangle (5.869, 6.300);
+  \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=east] at (1.06, 6.120) {Reissue};
+  \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (4.603, 6.120) {In Force ($+10$ to $+91$ m)};
+
+  % Track 3: Next Flare Replacement (+91 m)
+  \filldraw[fill=cGrayPale, draw=cTextGray, line width=0.50pt, dashed] (3.963, 5.440) rectangle (5.806, 5.720);
+  \node[font=\fontsize{4.5}{5.3}\selectfont, text=cTextGray] at (4.885, 5.580) {60m ($+30\dots +89$)};
+  \filldraw[fill=cOrangeDark, draw=cInk, line width=0.60pt] (5.869, 5.400) rectangle (8.650, 5.760);
+  \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=east] at (1.06, 5.580) {Next flare};
+  \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (7.259, 5.580) {New Forecast ($+91$ on)};
+
+  % Shared bottom X-axis
+  \draw[cInk, line width=0.70pt] (1.150, 5.220) -- (8.650, 5.220);
+  \foreach \xx/\lab in {1.150/{$-60$}, 2.087/{$-30$}, 3.025/{$0$}, 3.963/{$30$}, 4.900/{$60$},
+                        5.838/{$90$}, 6.775/{$120$}, 7.713/{$150$}, 8.650/{$180$}} {
+    \draw[cInk, line width=0.55pt] (\xx, 5.220) -- (\xx, 5.140);
+    \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=north] at (\xx, 5.110) {\lab};
+  }
+  \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=north] at (4.90, 4.78) {Minutes from peak ($t$)};
+\end{tikzpicture}
+\end{document}

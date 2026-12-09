@@ -1,0 +1,177 @@
+% ==============================================================================
+% tikz_common_style.tex - Space-Weather Publication TikZ Style (v16-r2)
+% Signature 3-color CVD/grayscale-safe palette + domain-native solar/satellite icons
+% ==============================================================================
+
+\usepackage{amsmath,amssymb}
+\usepackage{newtxmath}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont{Times New Roman}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  calc,
+  shapes.geometric,
+  decorations.pathreplacing,
+  decorations.markings,
+  patterns,
+  backgrounds,
+  fit
+}
+
+% --- Signature Publication Palette (CVD- & Grayscale-Safe) ---
+\definecolor{cOrange}{HTML}{DF7329}
+\definecolor{cOrangeLight}{HTML}{F2C7A9}   % 40% tint
+\definecolor{cOrangePale}{HTML}{F9E3D4}    % 20% diagram area fill
+\definecolor{cOrangeDark}{HTML}{C8621A}    % High-contrast colored text (>=4.0:1)
+
+\definecolor{cGreen}{HTML}{3C7659}
+\definecolor{cGreenLight}{HTML}{B1C8BD}    % 40% tint
+\definecolor{cGreenPale}{HTML}{D8E4DE}     % 20% diagram area fill
+\definecolor{cGreenDark}{HTML}{34604A}     % High-contrast colored text (>=7.2:1)
+
+\definecolor{cGray}{HTML}{B0B0B0}          % Baseline 1
+\definecolor{cGrayDark}{HTML}{8A8A8A}      % Baseline 2
+\definecolor{cGrayPale}{HTML}{F2F2F2}      % Neutral fill
+\definecolor{cInk}{HTML}{181818}           % Primary text & strokes
+\definecolor{cTextGray}{HTML}{3A3A3A}      % Secondary muted text
+
+% --- Space-Weather Native Vector Icons ---
+% Solar disk with corona halo & 8 radial rays at (#1,#2), core radius #3 (monochrome)
+\newcommand{\drawsungray}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cGrayPale, opacity=0.95] (0,0) circle (1.35*#3);
+    \foreach \ang in {0,45,90,135,180,225,270,315} {
+      \draw[cTextGray, line width=0.65pt, line cap=round]
+        (\ang:1.10*#3) -- (\ang:1.52*#3);
+    }
+    \filldraw[fill=cGray!55, draw=cInk, line width=0.65pt] (0,0) circle (#3);
+  \end{scope}%
+}
+
+% Solar disk tinted green (for Solar Background Context F10.7)
+\newcommand{\drawsungreen}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cGreenPale, opacity=0.90] (0,0) circle (1.35*#3);
+    \foreach \ang in {0,45,90,135,180,225,270,315} {
+      \draw[cGreenDark, line width=0.65pt, line cap=round]
+        (\ang:1.10*#3) -- (\ang:1.52*#3);
+    }
+    \filldraw[fill=cGreenLight, draw=cGreenDark, line width=0.65pt] (0,0) circle (#3);
+  \end{scope}%
+}
+
+% Minimalist monochrome GOES satellite icon at (#1,#2), scale #3
+\newcommand{\drawsatgray}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \filldraw[fill=cGrayPale, draw=cInk, line width=0.45pt] (-0.54,-0.10) rectangle (-0.15,0.10);
+    \filldraw[fill=cGrayPale, draw=cInk, line width=0.45pt] (0.15,-0.10) rectangle (0.54,0.10);
+    \draw[cGrayDark, line width=0.3pt] (-0.345,-0.10) -- (-0.345,0.10) (0.345,-0.10) -- (0.345,0.10);
+    \draw[cGrayDark, line width=0.3pt] (-0.54,0) -- (-0.15,0) (0.15,0) -- (0.54,0);
+    \filldraw[fill=white, draw=cInk, line width=0.55pt] (-0.14,-0.14) rectangle (0.14,0.14);
+    \filldraw[fill=cTextGray, draw=cInk, line width=0.4pt] (-0.06,-0.06) rectangle (0.06,0.06);
+  \end{scope}%
+}
+
+% Sharp-cornered square step badge (#1 = number, #2 = fill color, #3 = text color)
+\newcommand{\sqbadge}[3]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=rectangle, sharp corners, fill=#2, draw=cInk, line width=0.55pt, inner sep=1.1pt,
+          minimum size=3.4mm, font=\bfseries\fontsize{6.6}{7}\selectfont,
+          text=#3] (char) {#1};}%
+}
+
+% Solar disk with corona halo & 8 radial rays at (#1,#2), core radius #3
+\newcommand{\drawsun}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[cOrangePale, opacity=0.85] (0,0) circle (1.35*#3);
+    \foreach \ang in {0,45,90,135,180,225,270,315} {
+      \draw[cOrangeDark, line width=0.65pt, line cap=round]
+        (\ang:1.10*#3) -- (\ang:1.52*#3);
+    }
+    \filldraw[fill=cOrangeLight, draw=cOrangeDark, line width=0.65pt] (0,0) circle (#3);
+  \end{scope}%
+}
+
+% Minimalist GOES satellite icon at (#1,#2), scale #3
+\newcommand{\drawsat}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    % Left & right solar arrays
+    \filldraw[fill=cGreenPale, draw=cInk, line width=0.45pt] (-0.54,-0.10) rectangle (-0.15,0.10);
+    \filldraw[fill=cGreenPale, draw=cInk, line width=0.45pt] (0.15,-0.10) rectangle (0.54,0.10);
+    \draw[cGreenDark, line width=0.3pt] (-0.345,-0.10) -- (-0.345,0.10) (0.345,-0.10) -- (0.345,0.10);
+    \draw[cGreenDark, line width=0.3pt] (-0.54,0) -- (-0.15,0) (0.15,0) -- (0.54,0);
+    % Spacecraft bus + XRS aperture
+    \filldraw[fill=cGrayPale, draw=cInk, line width=0.55pt] (-0.14,-0.14) rectangle (0.14,0.14);
+    \filldraw[fill=cOrange, draw=cInk, line width=0.4pt] (-0.06,-0.06) rectangle (0.06,0.06);
+  \end{scope}%
+}
+
+% Ground parabolic dish antenna matching presentation Icons_SatelliteDish at (#1,#2), scale #3
+\newcommand{\drawantpath}{%
+  \fill[cInk, even odd rule]
+    (70.1,20) -- (70.1,54) -- (53.3,37.2) -- cycle
+    (33.1,17) -- (67.4,17) -- (50.5,34.5) -- cycle
+    (32.1,71.2) -- (28.5,67.6) -- (32.1,59.8) -- (35.7,67.6) -- cycle
+    (34.9,74.1) -- (37.5,71.5) -- (42.1,81.3) -- cycle
+    (22.1,81.2) -- (26.7,71.4) -- (29.3,74) -- cycle
+    (32.1,76.8) -- (38.3,83) -- (25.9,83) -- cycle
+    (79.2,63.2) -- (74.1,58) -- (74.1,19) -- (75.1,18)
+    .. controls (76.8,16.3) and (76.8,13.7) .. (75.1,12)
+    .. controls (73.4,10.3) and (70.8,10.3) .. (69.1,12)
+    -- (68.1,13) -- (29.1,13) -- (25,9)
+    .. controls (21.9,14.6) and (20.1,21.2) .. (20.1,28.1)
+    .. controls (20.1,38.3) and (23.9,47.5) .. (30.1,54.6)
+    -- (17,82.8)
+    .. controls (16.6,83.7) and (16.6,84.8) .. (17.2,85.7)
+    .. controls (17.8,86.6) and (18.7,87.1) .. (19.7,87.1)
+    -- (44.6,87.1)
+    .. controls (45.6,87.1) and (46.6,86.6) .. (47.1,85.7)
+    .. controls (47.6,84.8) and (47.7,83.8) .. (47.3,82.8)
+    -- (36.9,60.6)
+    .. controls (43.5,65.2) and (51.5,68) .. (60.1,68)
+    .. controls (67,68.1) and (73.5,66.2) .. (79.2,63.2) -- cycle;%
+}
+\newcommand{\drawant}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \begin{scope}[x=0.004865cm, y=-0.004865cm, shift={(-32.15,-87.1)}]
+      \drawantpath
+    \end{scope}
+  \end{scope}%
+}
+\newcommand{\drawantrx}[3]{%
+  \begin{scope}[shift={(#1,#2)}, xscale=-#3, yscale=#3]
+    \begin{scope}[x=0.004865cm, y=-0.004865cm, shift={(-32.15,-87.1)}]
+      \drawantpath
+    \end{scope}
+  \end{scope}%
+}
+
+% Circled step badge (#1 = number, #2 = fill color, #3 = text color)
+\newcommand{\stepbadge}[3]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=circle, fill=#2, draw=black, line width=0.45pt, inner sep=0.8pt,
+          minimum size=3.4mm, font=\bfseries\fontsize{6.8}{7}\selectfont,
+          text=#3] (char) {#1};}%
+}
+
+% --- Shared Arrow & Typography Styles ---
+\tikzset{
+  >=Stealth,
+  arr/.style={-{Stealth[length=4.4pt,width=3.1pt]}, line width=0.75pt, draw=cInk},
+  arrO/.style={-{Stealth[length=4.6pt,width=3.3pt]}, line width=0.95pt, draw=cOrangeDark},
+  arrG/.style={-{Stealth[length=4.6pt,width=3.3pt]}, line width=0.90pt, draw=cGreenDark},
+  arrGray/.style={-{Stealth[length=4.2pt,width=3.0pt]}, line width=0.70pt, draw=cTextGray},
+  arrDash/.style={-{Stealth[length=4.2pt,width=3.0pt]}, line width=0.70pt, dashed, draw=cTextGray},
+  bivar/.style={{Stealth[length=3.8pt,width=2.6pt]}-{Stealth[length=3.8pt,width=2.6pt]}, line width=0.75pt, draw=cInk},
+  ptitle/.style={font=\bfseries\fontsize{8.6}{9.6}\selectfont, text=cInk},
+  stitle/.style={font=\bfseries\fontsize{7.8}{8.8}\selectfont},
+  lbl/.style={font=\fontsize{6.8}{7.8}\selectfont, text=cInk},
+  lblb/.style={font=\bfseries\fontsize{6.8}{7.8}\selectfont, text=cInk},
+  tiny/.style={font=\fontsize{6.2}{7.1}\selectfont, text=cTextGray},
+  halo/.style={fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt},
+}

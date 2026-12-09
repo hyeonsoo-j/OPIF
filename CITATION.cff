@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below, together with the paper and Kim et al. (2026)."
-title: "OPIF: Operational Post-peak Irradiance Forecaster for solar flares (code)"
+title: "OPIF: Operational Post-Peak Irradiance Forecaster for Solar Flares Using Inputs Available at Issue Time (code)"
 authors:
   - family-names: Jeon
     given-names: Hyeonsoo
@@ -9,7 +9,7 @@ authors:
     given-names: Jinman
     affiliation: "Department of Computer Engineering, Inha University, Incheon, Republic of Korea"
 version: "1.0.0"
-date-released: "2026-11-25"
+date-released: "2026-12-09"
 license: MIT
 repository-code: "https://github.com/hyeonsoo-j/OPIF"
 keywords:
@@ -17,6 +17,7 @@ keywords:
   - space weather
   - FISM2
   - GOES XRS
+  - extreme ultraviolet radiation
   - irradiance forecasting
   - conformal prediction
 references:

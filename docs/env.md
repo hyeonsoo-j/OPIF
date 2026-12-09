@@ -15,6 +15,6 @@ bit-for-bit reproducible on the same hardware; on other hardware the seed-mean M
 
 Analyses that do not train (bootstrap tests, conformal intervals, detector, figures) run on a CPU. Versions used for the tables and
 figures of the manuscript v6: Python 3.10.12, numpy 2.2.6, pandas 2.3.3, scipy 1.15.3, matplotlib 3.10.9. Figures need Times New Roman
-(`notebooks/sf_colors.py`).
+(`notebooks/sf_colors_v2.py`).
 
 Install: `python3 -m pip install -r requirements.txt`; for training install the CUDA build of torch that matches the server's driver.

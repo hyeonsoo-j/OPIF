@@ -1,0 +1,8 @@
+# Paper-1 P14 (design: docs/decisions.md, 2026-11-29): the z-score models of p2_zscore.yaml with two static context inputs
+# available at issue time: log10 daily F10.7 (adjusted, last measurement before the flare day) and log10 GOES XRS-B
+# background (median over peak-24 h .. peak-60 min). Standardised with the training-fold mean and s.d. (src/experiments/cv.py).
+exp_id: p14_context
+seeds: [0, 1, 2, 3, 4]
+specs:
+  - {name: FCN-z, type: dl, configs: [fcn_w0, fcn_w1, fcn_w2, fcn_w3], standardize: true, extra: [f107_log, bg_goes_b_24h]}
+  - {name: GRU-z, type: dl, configs: [gru], standardize: true, extra: [f107_log, bg_goes_b_24h]}

@@ -55,9 +55,20 @@ def main():
                     help="full, GOES inputs: also predict the rebuilt test flares (and, with --predict-extra, the flares outside the rule) "
                          "from the OPERATIONAL GOES windows of scripts/build_goes_ops.py (oofO_*.npy, ops_rows.csv); never used for fitting")
     ap.add_argument("--goes-ops", default=None, help="npz of scripts/build_goes_ops.py (default data/processed/events_goes_ops.npz)")
+    ap.add_argument("--predict-next", action="store_true",
+                    help="full, GOES inputs: also predict from the window ending at the NEXT declared maximum of the rebuilt test flares and "
+                         "(with --predict-extra) of the flares outside the rule (scripts/build_goes_next.py; oofX_*.npy, next_rows.csv)")
+    ap.add_argument("--goes-next", default=None, help="npz of scripts/build_goes_next.py (default data/processed/events_goes_next.npz)")
+    ap.add_argument("--predict-forward", action="store_true",
+                    help="full: also predict the flares of a separate forward events file (solar cycle 25, paper-1 P17; oofF_*.npy, forward_rows.csv)")
+    ap.add_argument("--forward-events", default=None, help="npz of build_events.py --stage forward (default data/processed/events_forward.npz)")
     a = ap.parse_args()
     if a.train_extra_fold is not None and not a.predict_extra:
         ap.error("--train-extra-fold needs --predict-extra")
+    if a.predict_next and (not a.input.startswith("goes_") or a.issue_delay > 0 or a.protocol != "full"):
+        ap.error("--predict-next needs --protocol full, a GOES input (goes_b, goes_conv, goes_convnn) and no --issue-delay")
+    if a.predict_forward and (a.issue_delay > 0 or a.protocol != "full"):
+        ap.error("--predict-forward needs --protocol full and no --issue-delay")
     if a.predict_ops and (not a.input.startswith("goes_") or a.issue_delay > 0 or a.protocol != "full"):
         ap.error("--predict-ops needs --protocol full, a GOES input (goes_b, goes_conv, goes_convnn) and no --issue-delay")
     cfg = yaml.safe_load(open(ROOT / "configs" / f"{a.exp}.yaml"))
@@ -70,6 +81,12 @@ def main():
         if unknown:
             ap.error(f"--models: not in configs/{a.exp}.yaml: {unknown}")
         cfg["specs"] = [s for s in cfg["specs"] if s["name"] in keep]
+    ctx = [c.strip() for c in os.environ.get("FISM_CONTEXT_INPUTS", "").split(",") if c.strip()]
+    if ctx:                                  # paper-1 P16: the static context inputs of P14 for every neural model of the run
+        for s in cfg["specs"]:
+            if s.get("type") == "dl":
+                s["extra"] = list(dict.fromkeys(list(s.get("extra", [])) + ctx))
+        print(f"[run] context inputs {ctx} added to {[s['name'] for s in cfg['specs'] if s.get('type') == 'dl']}", flush=True)
     os.environ["FISM_PROTOCOL"] = a.protocol
     if a.device:
         os.environ["FISM_DEVICE"] = a.device
@@ -88,6 +105,12 @@ def main():
         os.environ["FISM_PREDICT_OPS"] = "1" if a.predict_ops else "0"
         if a.goes_ops:
             os.environ["FISM_GOES_OPS"] = str(Path(a.goes_ops).resolve())
+        os.environ["FISM_PREDICT_NEXT"] = "1" if a.predict_next else "0"
+        if a.goes_next:
+            os.environ["FISM_GOES_NEXT"] = str(Path(a.goes_next).resolve())
+        os.environ["FISM_PREDICT_FORWARD"] = "1" if a.predict_forward else "0"
+        if a.forward_events:
+            os.environ["FISM_FORWARD_EVENTS"] = str(Path(a.forward_events).resolve())
         exp_id += "_full" + ("" if a.input == "default" else f"_in-{a.input}") + \
             (f"_ex{a.exclude_near_test_hours:g}h" if a.exclude_near_test_hours > 0 else "") + \
             (f"_rnd{a.exclude_random}s{a.exclude_seed}" if a.exclude_random > 0 else "") + \
@@ -95,7 +118,9 @@ def main():
             ("_splitgoes" if a.split_like_goes else "") + \
             (f"_d{a.issue_delay}" if a.issue_delay > 0 else "") + \
             (f"_tx{a.train_extra_fold}" if a.train_extra_fold is not None else "") + \
-            ("_ops" if a.predict_ops else "")
+            ("_ops" if a.predict_ops else "") + \
+            ("_next" if a.predict_next else "") + \
+            ("_fwd" if a.predict_forward else "")
     if a.tag:
         exp_id += f"_{a.tag}"
     if not a.score_only:
