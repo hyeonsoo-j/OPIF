@@ -1,31 +1,30 @@
 #!/usr/bin/env python3
 """
-draw_tgrs_plots_v1.py - Generates all 13 IEEE TGRS main-text figures (tgrs_v1),
-synchronized 100% with the revised original-paper figures (v16_src, 2026-12-04):
-  - 2 Two-Column TikZ figures (width ~ 7.15 in):
-      fig01_problem_timeline   (Sec I)
-      fig03_overview_arch      (Sec III-A)
-  - 1 Native One-Column TikZ figure (width ~ 3.48 in):
-      fig04_issue_method       (Sec III-C, vertical 2x1; no F_max step line or arrows)
-  - 10 Native One-Column Matplotlib figures (figsize width = 3.48 in, 1:1 print scale):
-      fig02_motivation_hero    (Sec I,     2x1)
-      fig05_vs_authors         (Sec IV-B,  2x1)
-      fig06_converter_eval     (Sec IV-C,  2x1 — middle Level-vs-Shape panel removed per v16)
-      fig07_forward_acc        (Sec IV-D,  2x1, split 1/2 — Golden-Amber Detected FISM2 defect)
-      fig08_forward_band       (Sec IV-D,  2x1, split 2/2 — Golden-Amber Detected FISM2 defect)
-      fig09_detector_audit     (Sec IV-E,  2x1, split 1/2)
-      fig10_reissue            (Sec IV-E,  2x1, split 2/2)
-      fig11_consecutive        (Sec IV-F,  3x1)
-      fig12_obs_xray           (Sec IV-G1, 3x1, split 1/2)
-      fig13_obs_euv            (Sec IV-G2, 1x1, split 2/2 — 8 prediction models, no FISM2 Target bar)
+draw_tgrs_plots_v1.py - Generates all 16 IEEE TGRS main-text figures (v13):
+  - 7 TikZ diagrams (tikz/*.tex, compiled via XeLaTeX):
+      fig01a_ionosphere_v4      (Fig. 1, Sec I)
+      fig01b_timeline_v4        (Fig. 2, Sec I)
+      fig03_overview_arch_v10   (Fig. 4, Sec III-A, two-column)
+      fig04_issue_method_v6     (Fig. 5, Sec III-B)
+      fig_m32_converter         (Fig. 6, Sec III-B)
+      fig_m33_sla_v9            (Fig. 7, Sec III-C)
+      fig_m34_model_v7          (Fig. 8, Sec III-D)
+  - 9 Native One-Column Matplotlib figures (figsize width = 3.48 in, 1:1 print scale):
+      fig02_motivation_hero_v4   (Fig. 3,  Sec I)
+      fig05_vs_authors_v3        (Fig. 9,  Sec IV-B)
+      fig06a_converter_nonlinear (Fig. 10, Sec IV-C, 2x1)
+      fig06b_sla_ablation_v2     (Fig. 11, Sec IV-D, 1x1)
+      fig09_detector_audit       (Fig. 12, Sec IV-E, 2x1)
+      fig10_reissue              (Fig. 13, Sec IV-E, 1x1)
+      fig11_consecutive_v2       (Fig. 14, Sec IV-F, 1x1)
+      fig07_forward_acc          (Fig. 15, Sec IV-G, 2x1)
+      fig12_obs_xray             (Fig. 16, Sec IV-H, 1x1)
 
-Visual grammar (01_논문작성/_figure_guide/SKILL.md + revised v16):
-  - Monochrome (Black/Gray): Observed waveforms, FISM2 Target, baselines
-  - Fine '//' hatch: Reserved strictly for Kim et al. (2026) benchmark series
-  - Green (#3C7659): Solar Background indicators (F10.7 + 24-h XRS-B)
-  - Orange (#DF7329): Proposed OPIF predictions & operational issue/reissue/replace rules
-  - Golden Amber (#FFB703): Detected FISM2 defect highlights (Fig 7a, Fig 8b)
-  - Zero arrows or multi-line explanatory callouts; unified GOES/FISM2 & full-word labels.
+Visual grammar (docs/figure_style.md + v16_style.py):
+  - Monochrome (Black/Gray): Observed waveforms, FISM2 target, Kim et al. (2026) baselines (fine '//' hatch), 5-seed ensemble cards
+  - Green (#3C7659 / #8CC5A6 / #2E6B4E): Solar Level Anchor (F10.7 + 24-h GOES XRS-B median)
+  - Orange (#DF7329): Proposed OPIF converter, forecasts, and operational issue/reissue/replace rules
+  - Amber (#F0A830 / #FFB703): OPIF (Kim Setting, FISM2) reference & detected FISM2 defect highlights (Fig. 15a)
 """
 from __future__ import annotations
 
@@ -173,7 +172,7 @@ def draw_fig02_motivation_hero(out: Path):
 
     ax2.set_xticks(x)
     ax2.set_xticklabels(["Test Flares\n(95, 2003–2023)", "New Cycle-25 Flares\n(905, 2023–2026)"])
-    ax2.set(ylim=(0, 29.8), ylabel="4-Band MAPE (%)")
+    ax2.set(ylim=(0, 29.8), ylabel="$\\mathrm{MAPE}_4$ (%)")
     style_deboxed(ax2, "y")
     h2, l2 = ax2.get_legend_handles_labels()
     ax2.legend(row_major(h2, 2), row_major(l2, 2),
@@ -236,7 +235,7 @@ def draw_fig02_motivation_hero_v4(out: Path):
     style_deboxed(ax1, "both")
     h1, l1 = ax1.get_legend_handles_labels()
     ax1.legend([h1[1], h1[2], h1[3], h1[0]], [l1[1], l1[2], l1[3], l1[0]],
-               loc="upper right", fontsize=5.8, handlelength=1.6, borderaxespad=0.14)
+               loc="upper right", fontsize=6.1, handlelength=1.55, borderaxespad=0.18)
 
     fig.tight_layout()
     NUM_TGRS["fig02_motivation_hero_v4"] = dict(
@@ -289,7 +288,7 @@ def draw_fig05_vs_authors(out: Path):
 
     ax1.set_xticks(list(x) + [x_op])
     ax1.set_xticklabels(short_arch + ["OPIF\n(GRU / FCN)"], fontsize=6.0)
-    ax1.set(xlim=(-0.55, 6.12), ylim=(0, 27.6), ylabel="4-Band MAPE (%)")
+    ax1.set(xlim=(-0.55, 6.12), ylim=(0, 27.6), ylabel="$\\mathrm{MAPE}_4$ (%)")
     style_deboxed(ax1, "y")
     hh1 = [
         Patch(facecolor=GRAY_BG, hatch="//", edgecolor="black", lw=0.6, label="Kim Net (FISM2)"),
@@ -318,7 +317,7 @@ def draw_fig05_vs_authors(out: Path):
 
     ax2.set_xticks(x)
     ax2.set_xticklabels(short_arch)
-    ax2.set(ylim=(0, 26.0), ylabel="Ensemble 4-Band MAPE (%)")
+    ax2.set(ylim=(0, 26.0), ylabel="Ensemble $\\mathrm{MAPE}_4$ (%)")
     style_deboxed(ax2, "y")
     h2, l2 = ax2.get_legend_handles_labels()
     ax2.legend(row_major(h2, 2), row_major(l2, 2),
@@ -370,7 +369,7 @@ def draw_fig06_converter_eval(out: Path):
 
     ax2.set_xticks(x2)
     ax2.set_xticklabels(["No SLA", "+24-h\nXRS-B", "+F10.7", "Full SLA\n(OPIF)"], fontsize=6.4)
-    ax2.set(ylim=(0, 24.8), ylabel="4-Band MAPE (%)")
+    ax2.set(ylim=(0, 24.8), ylabel="$\\mathrm{MAPE}_4$ (%)")
     style_deboxed(ax2, "y")
     hh2 = [
         Patch(facecolor=OPIF_NOCTX, edgecolor="black", lw=0.6, label="Without SLA"),
@@ -413,11 +412,12 @@ def draw_fig05_vs_authors_v3(out: Path):
 
     ax.set_xticks(x)
     ax.set_xticklabels(short_arch)
-    ax.set(ylim=(0, 25.5), ylabel="Ensemble 4-Band MAPE (%)")
+    ax.set(ylim=(0, 25.8), ylabel="Ensemble $\\mathrm{MAPE}_4$ (%)")
+    ax.set_yticks([0, 5, 10, 15, 20, 25])
     style_deboxed(ax, "y")
     h, l = ax.get_legend_handles_labels()
-    ax.legend(h, l, loc="upper center", ncol=3, fontsize=5.0,
-              columnspacing=0.55, handlelength=1.10, borderaxespad=0.08)
+    ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.50, 0.945), ncol=3, fontsize=5.35,
+              columnspacing=0.58, handlelength=1.10, borderaxespad=0.0)
 
     fig.tight_layout()
     NUM_TGRS["fig05_vs_authors_v3"] = summary
@@ -496,7 +496,7 @@ def draw_fig06_converter_eval_v3(out: Path):
 
     ax2.set_xticks(x2)
     ax2.set_xticklabels(["No SLA", "+24-h\nXRS-B", "+F10.7", "Full SLA\n(OPIF)"], fontsize=6.4)
-    ax2.set(ylim=(0, 26.0), ylabel="4-Band MAPE (%)")
+    ax2.set(ylim=(0, 26.0), ylabel="$\\mathrm{MAPE}_4$ (%)")
     style_deboxed(ax2, "y")
     hh2 = [
         Patch(facecolor=OPIF_NOCTX, edgecolor="black", lw=0.6, label="Without SLA"),
@@ -546,11 +546,11 @@ def draw_fig07_forward_acc(out: Path):
         axis.set_ticks([3, 10, 30, 100, 300, 1000])
         axis.set_ticklabels(["3", "10", "30", "100", "300", "1000"])
         axis.set_minor_formatter(NullFormatter())
-    ax1.set(xlim=(lo, hi), ylim=(lo, hi), xlabel="Kim Net (GOES) 4-Band MAPE (%)", ylabel="OPIF (Ours) 4-Band MAPE (%)")
+    ax1.set(xlim=(lo, hi), ylim=(lo, hi), xlabel="Kim Net (GOES) $\\mathrm{MAPE}_4$ (%)", ylabel="OPIF (Ours) $\\mathrm{MAPE}_4$ (%)")
     style_deboxed(ax1, "both")
     h1, l1 = ax1.get_legend_handles_labels()
-    ax1.legend([h1[1], h1[2], h1[0]], [l1[1], l1[2], l1[0]], loc="upper left", fontsize=5.4,
-               handletextpad=0.25, borderaxespad=0.12)
+    ax1.legend([h1[1], h1[2], h1[0]], [l1[1], l1[2], l1[0]], loc="upper left", fontsize=5.8,
+               handletextpad=0.25, borderaxespad=0.16)
     panel_title(ax1, "(a) Flare-by-Flare Comparison (905 New Flares)", fontsize=TITLE_PT)
 
     # (b) Band-by-band MAPE: 3 issue-time GOES-input models only (OPIF (Kim Setting, FISM2) reported in Table 1)
@@ -576,7 +576,7 @@ def draw_fig07_forward_acc(out: Path):
     ax2.set_xticklabels(["0.1–0.8\nnm", "9.0–9.9\nnm", "13.0–13.9\nnm", "30.0–30.9\nnm"])
     ax2.set(ylim=(0, 47.0), ylabel="Band MAPE (%)")
     style_deboxed(ax2, "y")
-    ax2.legend(loc="upper right", fontsize=5.6, handlelength=1.30, borderaxespad=0.12)
+    ax2.legend(loc="upper right", fontsize=6.0, handlelength=1.30, borderaxespad=0.16)
     panel_title(ax2, "(b) Error by Wavelength Band (905 New Flares)", fontsize=TITLE_PT)
 
     fig.tight_layout(h_pad=1.0)
@@ -635,9 +635,9 @@ def draw_fig09_detector_audit(out: Path):
     ax1.set(xlim=(0, 120), xlabel="Catalog M/X Flares Detected (%)")
     ax1.set_xticks([0, 25, 50, 75, 100])
     style_deboxed(ax1, "x")
-    ax1.legend(loc="lower left", bbox_to_anchor=(-0.03, 1.01), ncol=3, fontsize=5.1,
+    ax1.legend(loc="lower left", bbox_to_anchor=(-0.03, 1.01), ncol=3, fontsize=5.5,
                columnspacing=0.55, handlelength=1.05, borderaxespad=0.05)
-    panel_title(ax1, "(a) Peak Detection Rate by Rule (1,604 Flares)", pad=14.0, fontsize=TITLE_PT)
+    panel_title(ax1, "(a) Peak Detection Rate by Rule (1,604 Flares)", pad=15.0, fontsize=TITLE_PT)
 
     # (b) 2-Year Continuous 1-Min Stream Audit (concise year headers)
     xm1 = np.arange(1, 13)
@@ -658,7 +658,7 @@ def draw_fig09_detector_audit(out: Path):
         ax2.bar(xm_arr, -c_blw, width=0.76, color=ORANGE_40, edgecolor="black", lw=0.45,
                 label="Unlisted C7–C9 flare" if sat == 15 else None)
         ax2.bar(xm_arr, -c_oth, bottom=-c_blw, width=0.76, color=GRAY2, edgecolor="black", lw=0.45,
-                label="Near-catalog / data gap" if sat == 15 else None)
+                label="Secondary peak / gap" if sat == 15 else None)
 
     ax2.axhline(0, color="black", lw=0.8)
     ax2.axvline(13.0, color=GRAY2, lw=0.75, ls=":")
@@ -669,14 +669,14 @@ def draw_fig09_detector_audit(out: Path):
     ax2.set_xticks([1, 4, 7, 10, 14, 17, 20, 23])
     ax2.set_xticklabels(["Jan", "Apr", "Jul", "Oct", "Jan", "Apr", "Jul", "Oct"], fontsize=5.8)
     ax2.set(xlim=(0.2, 25.8), ylim=(-38, 65), xlabel="Month in 2014 and 2022")
-    ax2.set_ylabel("Monthly Count (+Catalog, \u2212Extra)", fontsize=6.8)
+    ax2.set_ylabel("Monthly Count")
     style_deboxed(ax2, "y")
     hb2, lb2 = ax2.get_legend_handles_labels()
     ord_b2 = [hb2[1], hb2[0], hb2[2], hb2[3]]
     lbl_b2 = [lb2[1], lb2[0], lb2[2], lb2[3]]
     ax2.legend(row_major(ord_b2, 2), row_major(lbl_b2, 2), loc="lower left", bbox_to_anchor=(-0.03, 1.01), ncol=2,
-               fontsize=4.9, columnspacing=0.55, handlelength=1.05, borderaxespad=0.05)
-    panel_title(ax2, "(b) 2-Year Continuous 1-Min Stream Audit", pad=22.0, fontsize=TITLE_PT)
+               fontsize=5.3, columnspacing=0.62, handlelength=1.05, borderaxespad=0.05)
+    panel_title(ax2, "(b) 2-Year Continuous 1-Min Stream Audit", pad=23.0, fontsize=TITLE_PT)
 
     fig.tight_layout(h_pad=0.95)
     NUM_TGRS["fig09_detector_audit"] = dict(rules=[r["rule"] for _, r in rows_pick])
@@ -726,10 +726,10 @@ def draw_fig10_reissue(out: Path):
 
     ax2.set_xticks(xk)
     ax2.set_xticklabels(["+2 min", "+5 min", "+10 min (OPIF)"], fontsize=6.4)
-    ax2.set(ylim=(-11.9, 2.3), xlabel="Reissue Time After Flare Peak", ylabel="X-Ray MAPE Change vs 1st (%p)")
+    ax2.set(ylim=(-11.9, 2.3), xlabel="Reissue Time After Flare Peak", ylabel="X-Ray MAPE Change vs 1st (pp)")
     ax2.set_yticks([0, -2, -4, -6, -8, -10])
     style_deboxed(ax2, "y")
-    ax2.legend(loc="lower left", fontsize=5.6, handlelength=1.25, borderaxespad=0.14)
+    ax2.legend(loc="lower left", fontsize=6.0, handlelength=1.25, borderaxespad=0.18)
 
     fig.tight_layout()
     NUM_TGRS["fig10_reissue"] = dict(peak_w0=g_pk, gru_w0=g_dl, fcn_w0=f_dl, gru_dw0=g_d, fcn_dw0=f_d)
@@ -813,7 +813,7 @@ def draw_fig11_consecutive(out: Path):
 
     ax3.set_xticks(x3)
     ax3.set_xticklabels(["GRU-z", "FCN-z"], fontsize=6.8)
-    ax3.set(ylim=(0, 31.5), ylabel="4-Band MAPE After Next Flare (%)")
+    ax3.set(ylim=(0, 31.5), ylabel="$\\mathrm{MAPE}_4$ After Next Flare (%)")
     style_deboxed(ax3, "y")
     h3, l3 = ax3.get_legend_handles_labels()
     ax3.legend(row_major(h3, 2), row_major(l3, 2), loc="upper left", ncol=2, fontsize=4.9,
@@ -823,6 +823,58 @@ def draw_fig11_consecutive(out: Path):
     fig.tight_layout(h_pad=1.0)
     NUM_TGRS["fig11_consecutive"] = dict(cov_all=c_all, cov_inf=c_inf, post_decl_gru=vg, post_decl_fcn=vf)
     save_pub_figure(fig, out, "fig11_consecutive")
+
+
+def draw_fig11_consecutive_v2(out: Path):
+    apply_pub_style(BASE_PT)
+    p13_st = HUB.ctx_csv("kim_mix/paper1_p13_stitch.csv")
+    p13_ph = HUB.ctx_csv("kim_mix/paper1_p13_posthoc.csv")
+
+    fig, ax3 = plt.subplots(1, 1, figsize=(W1, 1.74))
+
+    def _p13_vals(mod):
+        st_m = p13_st[(p13_st["set"] == "outside the rule, next declaration") & (p13_st["model"] == mod)]
+        r_aft = st_m[st_m["comparison"] == "stitched - single (minutes from t_decl)"].iloc[0]
+        kim_v = float(p13_ph[(p13_ph["model"] == mod) & (p13_ph["quantity"] == "MAPE4 from t_decl: stitched - Kim setting")].iloc[0]["b"])
+        return [kim_v, float(r_aft["MAPE4_b"]), float(r_aft["MAPE4_a"])]
+
+    vg = _p13_vals("GRU-z")
+    vf = _p13_vals("FCN-z")
+
+    y3 = np.arange(2)
+    bw3 = 0.24
+    labels3 = ["OPIF (Kim Setting, FISM2)", "No Replace (Single)", "Replace at Next Flare (OPIF)"]
+    cols3 = [OPIF_KIM, ORANGE_20, ORANGE]
+    tcols3 = [OPIF_KIM_DARK, GRAY_DARK, ORANGE_DARK]
+    for si in range(3):
+        xx = [vg[si], vf[si]]
+        yy = y3 + (si - 1) * bw3
+        ax3.barh(yy, xx, height=bw3 * 0.88, color=cols3[si],
+                 edgecolor="black", lw=0.6, label=labels3[si], zorder=3)
+        for yi, val in zip(yy, xx):
+            ax3.text(val + 0.28, yi, f"{val:.1f}%", va="center", ha="left",
+                     fontsize=5.8, color=tcols3[si],
+                     fontweight="bold" if si == 2 else "normal")
+
+    ax3.axhline(0.50, color="#D4D4D4", lw=0.6, ls=":", zorder=1)
+    ax3.set_yticks(y3)
+    ax3.set_yticklabels(["GRU-z", "FCN-z"], fontsize=6.8)
+    ax3.invert_yaxis()
+    ax3.set_ylim(1.48, -0.48)
+    ax3.set_xticks([0, 5, 10, 15, 20])
+    ax3.set(xlim=(0, 24.6), xlabel="$\\mathrm{MAPE}_4$ After Next Flare (%)")
+    style_deboxed(ax3, "x")
+    h3, l3 = ax3.get_legend_handles_labels()
+    ax3.legend(
+        row_major(h3, 2), row_major(l3, 2),
+        loc="lower left", bbox_to_anchor=(0.0, 1.02), ncol=2,
+        fontsize=5.4, columnspacing=0.72, handlelength=1.10,
+        labelspacing=0.32, borderaxespad=0.0,
+    )
+
+    fig.tight_layout()
+    NUM_TGRS["fig11_consecutive_v2"] = dict(post_decl_gru=vg, post_decl_fcn=vf)
+    save_pub_figure(fig, out, "fig11_consecutive_v2")
 
 
 # ================================================================== Fig 12 (TGRS Fig. 14): GOES-R 30.4 nm EUV Error (Sec IV-G, 1x1)
@@ -937,11 +989,11 @@ def draw_fig06a_converter_nonlinear(out: Path):
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(W1, 2.98), gridspec_kw={"height_ratios": [1.02, 0.98]})
 
-    # (a) Progressive Regime & Peak RMS Error (dex): 60-m avg vs Strong M5-M9.9 Peak vs X-Class Win & Peak
+    # (a) Progressive Regime & Peak RMS Error (dex): 60-min avg vs Strong M5-M9.9 Peak vs X-Class Win & Peak
     groups = [
-        ("Val & Test\n60-m (217)", vt,                                       "all"),
+        ("Val & Test\n60-min (217)", vt,                                       "all"),
         ("M5–M9.9\nPeak (62)",     ho & is_m59,                              "peak"),
-        ("X-Class\n60-m (42)",     ho & is_x,                                "all"),
+        ("X-Class\n60-min (42)",     ho & is_x,                                "all"),
         ("X-Class\nPeak (42)",     ho & is_x,                                "peak"),
     ]
     meths = [
@@ -969,11 +1021,11 @@ def draw_fig06a_converter_nonlinear(out: Path):
 
     ax1.set_xticks(x1)
     ax1.set_xticklabels([g[0] for g in groups], fontsize=6.0)
-    ax1.set(xlim=(-0.52, 3.52), ylim=(0, 0.278), ylabel="Input RMS Error (dex)")
+    ax1.set(xlim=(-0.52, 3.52), ylim=(0, 0.282), ylabel="Input RMS Error (dex)")
     style_deboxed(ax1, "y")
-    ax1.legend(loc="upper center", ncol=3, fontsize=4.85,
-               columnspacing=0.45, handlelength=1.05, borderaxespad=0.06)
-    panel_title(ax1, "(a) Scale Error Across Regimes (Held-Out Flares)", fontsize=TITLE_PT)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.50, 0.965), ncol=3, fontsize=5.2,
+               columnspacing=0.45, handlelength=1.05, borderaxespad=0.0)
+    panel_title(ax1, "(a) Scale Error Across Regimes", fontsize=TITLE_PT)
 
     # (b) Nonlinear Flux-Regime Bias Curve across 6 log10(XRS-B) bins (36,900 held-out 1-min samples)
     B_ho, F_ho, L_ho, N_ho = logB[ho], logF[ho], lin[ho], fcn[ho]
@@ -1009,8 +1061,8 @@ def draw_fig06a_converter_nonlinear(out: Path):
             xlabel="GOES XRS-B Flux Regime", ylabel="Mean Scale Bias (dex)")
     ax2.set_yticks([-0.3, -0.2, -0.1, 0.0, 0.1, 0.2])
     style_deboxed(ax2, "y")
-    ax2.legend(loc="upper left", ncol=1, fontsize=5.0, handlelength=1.45, borderaxespad=0.10)
-    panel_title(ax2, "(b) Flux-Regime Bias Curve (36,900 Held-Out Min)", fontsize=TITLE_PT)
+    ax2.legend(loc="upper left", ncol=1, fontsize=5.45, handlelength=1.45, borderaxespad=0.15)
+    panel_title(ax2, "(b) Flux-Regime Bias Curve", fontsize=TITLE_PT)
 
     fig.tight_layout(h_pad=0.95)
     NUM_TGRS["fig06a_converter_nonlinear"] = dict(
@@ -1061,7 +1113,7 @@ def draw_fig06b_sla_ablation(out: Path):
 
     ax2.set_xticks(x2)
     ax2.set_xticklabels(["No SLA", "+24-h\nXRS-B", "+F10.7", "Full SLA\n(OPIF)"], fontsize=6.4)
-    ax2.set(ylim=(0, 24.8), ylabel="4-Band MAPE (%)")
+    ax2.set(ylim=(0, 24.8), ylabel="$\\mathrm{MAPE}_4$ (%)")
     style_deboxed(ax2, "y")
     hh2 = [
         Patch(facecolor=OPIF_NOCTX, edgecolor="black", lw=0.6, label="Without SLA"),
@@ -1115,16 +1167,17 @@ def draw_fig06b_sla_ablation_v2(out: Path):
 
     ax2.set_xticks(x2)
     ax2.set_xticklabels(["No SLA", "+24-h\nXRS-B", "+F10.7", "Full SLA\n(OPIF)"], fontsize=6.4)
-    ax2.set(ylim=(0, 25.4), ylabel="4-Band MAPE (%)")
+    ax2.set(ylim=(0, 25.8), ylabel="$\\mathrm{MAPE}_4$ (%)")
+    ax2.set_yticks([0, 5, 10, 15, 20, 25])
     style_deboxed(ax2, "y")
     hh2 = [
         Patch(facecolor="#9E9E9E", edgecolor="black", lw=0.6, label="No SLA"),
-        Patch(facecolor="#8CC5A6", edgecolor="black", lw=0.6, label="+24-h XRS-B"),
         Patch(facecolor="#2E6B4E", edgecolor="black", lw=0.6, label="+F10.7"),
+        Patch(facecolor="#8CC5A6", edgecolor="black", lw=0.6, label="+24-h XRS-B"),
         Patch(facecolor=ORANGE, edgecolor="black", lw=0.6, label="Full SLA (OPIF)"),
     ]
-    ax2.legend(handles=hh2, loc="upper right", ncol=2, fontsize=5.0,
-               columnspacing=0.65, handlelength=1.05, borderaxespad=0.10)
+    ax2.legend(handles=hh2, loc="upper right", bbox_to_anchor=(0.985, 0.938), ncol=2, fontsize=5.45,
+               columnspacing=0.70, handlelength=1.10, labelspacing=0.36, borderaxespad=0.0)
 
     fig.tight_layout()
     NUM_TGRS["fig06b_sla_ablation_v2"] = dict(p18_val_gru=vals_g, p18_val_fcn=vals_f)
@@ -1145,6 +1198,7 @@ PLOT_FUNCS = [
     ("fig09_detector_audit",    draw_fig09_detector_audit),
     ("fig10_reissue",           draw_fig10_reissue),
     ("fig11_consecutive",       draw_fig11_consecutive),
+    ("fig11_consecutive_v2",    draw_fig11_consecutive_v2),
     ("fig12_obs_xray",          draw_fig12_obs_xray),
 ]
 

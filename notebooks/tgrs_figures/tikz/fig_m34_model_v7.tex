@@ -8,13 +8,13 @@
 \begin{tikzpicture}[x=1cm, y=1cm]
   % Generalized two-input left stage (monochrome 60-m window + green solar level anchor)
   \filldraw[fill=cGrayPale, draw=cInk, line width=0.58pt] (0.04, 1.48) rectangle (2.22, 2.22);
-  \node[font=\bfseries\fontsize{5.2}{5.8}\selectfont, text=cInk, align=center] at (1.13, 1.98) {Converted 60-m X-Ray};
+  \node[font=\bfseries\fontsize{5.2}{5.8}\selectfont, text=cInk, align=center] at (1.13, 1.98) {Converted 60-min X-Ray};
   \node[font=\fontsize{4.9}{5.5}\selectfont, text=cTextGray, align=center] at (1.13, 1.68) {$\log_{10}$ $z$-scored};
 
   \filldraw[fill=cGreenPale, draw=cGreenDark, line width=0.64pt] (0.04, 0.22) rectangle (2.22, 1.28);
   \drawsungreen{0.25}{0.75}{0.105}
   \node[font=\bfseries\fontsize{4.8}{5.4}\selectfont, text=cGreenDark, anchor=west] at (0.43, 1.07) {Solar Level Anchor};
-  \node[font=\fontsize{4.6}{5.2}\selectfont, text=cInk, anchor=west] at (0.43, 0.77) {$\log_{10}\mathrm{F10.7}(t{-}1\,\mathrm{d})$};
+  \node[font=\fontsize{4.6}{5.2}\selectfont, text=cInk, anchor=west] at (0.43, 0.77) {$\log_{10}\mathrm{F10.7}_{t{-}1\mathrm{d}}$};
   \node[font=\fontsize{4.6}{5.2}\selectfont, text=cInk, anchor=west] at (0.43, 0.45) {$\log_{10} B_{24\mathrm{h}}$ (XRS-B)};
 
   % Merge node -> 5-seed parallel fan
@@ -24,9 +24,9 @@
 
   \foreach \yy/\sid in {2.02/0, 1.63/1, 1.24/2, 0.85/3, 0.46/4} {
     \draw[cTextGray, line width=0.48pt] (2.38, 1.24) -- (2.62, \yy);
-    \filldraw[fill=cOrangePale, draw=cOrangeDark, line width=0.48pt] (2.62, \yy-0.14) rectangle (4.56, \yy+0.14);
+    \filldraw[fill=cGrayPale, draw=cInk, line width=0.50pt] (2.62, \yy-0.14) rectangle (4.56, \yy+0.14);
     \node[font=\fontsize{4.7}{5.3}\selectfont, text=cInk] at (3.59, \yy) {Seed \sid\ (GRU/FCN-z)};
-    \draw[cOrangeDark, line width=0.48pt] (4.56, \yy) -- (4.80, 1.24);
+    \draw[cTextGray, line width=0.48pt] (4.56, \yy) -- (4.80, 1.24);
   }
 
   % Ensemble Mean/Spread node

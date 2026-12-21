@@ -13,7 +13,10 @@
 | train / validation | the other isolated flares, by class in time order, 8:1 round robin: 988 / 122 for FISM2-input models; 982 / 122 for GOES-input models (the 6 flares without a GOES window are removed before the assignment; 867 training and 7 validation flares are common to both) |
 | flares outside the rule | 395 (393 with a GOES window), predicted by models that never saw them |
 | operational GOES archive | NOAA operational 1-min XRS for the same minutes (GOES 8–15 divided by the SWPC factors 0.7 / 0.85); 90 test flares and 381 flares outside the rule have a complete window |
-| files | `data/processed/events_latis.npz` (built by `scripts/download/run_all.py`), `events_test96_rebuilt.npz`, `events_goes_post.npz`, `zenodo_test_xy.npz`, `zenodo_full.npz` |
+| Solar Level Anchor (SLA) | two static issue-time background context inputs: `log10` prior-day 10.7-cm solar radio flux (`F10.7`, Space Weather Canada / LISIRD) and `log10` 24-h GOES XRS-B median (`t0 - 24 h` to `t0 - 1 h`) |
+| Solar Cycle 25 forward set | 1,734 M/X flares (`2023-03-31` – `2026-10-31`, 90 X-class; GOES-16, 18, 19; HEK SWPC): 910 isolated FISM2 (905 GOES-complete), 80 FISM2 flat-target defects (24 isolated, peak FISM2 > 0.5 dex below GOES XRS-B); flares from `2026-11-01` onward are held separate |
+| satellite validation | independent GOES-R EUVS He II `30.4 nm` observations (904 forward isolated flares without eclipse) and eclipse-filtered SDO/EVE spectra (30 test flares, `2010–2014`, 29 Earth-eclipse minutes excluded) |
+| files | `data/processed/events_latis.npz` (built by `scripts/download/run_all.py`), `events_test96_rebuilt.npz`, `events_goes_post.npz`, `events_forward.npz`, `zenodo_test_xy.npz`, `zenodo_full.npz` |
 
 ## 2. Notes
 
@@ -24,8 +27,7 @@
   20120705_M6.1, 20210703_X1.5, 20230110_M5.1, 20230110_X1.0); the authors report none, probably a list-version difference.
   The test set is kept as published.
 - The detector threshold 1e-5 W m⁻² is applied to the science-quality XRS-B scale. For GOES 8–15 that scale is 1.47 times the flux
-  implied by the listed class (median; 1.03 for GOES 16–18), so the threshold corresponds to about C7 on the list scale of that era
-  (Supporting Information Text S1, Table S8).
+  implied by the listed class (median; 1.03 for GOES 16–18), so the threshold corresponds to about C7 on the list scale of that era.
 - The target is the FISM2 reconstruction, not an independent EUV observation.
 
 ## 3. Quality checks (`tests/test_data.py`, `results/verify/data_checks.csv`)

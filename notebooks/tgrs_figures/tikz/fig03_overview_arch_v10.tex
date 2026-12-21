@@ -1,6 +1,6 @@
 % Fig 03 v10 (Sec 3.1, full-width): Structured Multi-Timescale 4-Band OPIF Pipeline (I-IV, no black number badges)
-% Sharp-Cornered Architectural Grid | Monochrome Inputs & Converters |
-% Green = Solar Background Context | Orange = OPIF Main Forecaster & Real 4-Band Outputs (2003-03-18 M1.6)
+% Sharp-Cornered Architectural Grid | Orange = OPIF Converter, Issue Schedule, Conformal & Outputs |
+% Green = Solar Background Context (SLA) | Cool Gray = 5-Seed Backbone (Kim et al. setting)
 \documentclass[tikz,border=2pt]{standalone}
 \input{tikz_common_style.tex}
 
@@ -85,23 +85,22 @@
   \node[font=\bfseries\fontsize{6.1}{7.0}\selectfont, text=cInk, anchor=west, align=left] at (5.68, 5.04)
     {Armed Peak Detector};
   \node[font=\fontsize{5.8}{6.7}\selectfont, text=cTextGray, anchor=west, align=left] at (5.68, 4.64)
-    {$F_{\max}\!\ge\!10^{-5},\ k\!=\!2$ m, $r\!\ge\!2$\\[-0.5pt]\textbf{\color{cOrangeDark}Stay armed}};
+    {$F_{\max}\!\ge\!10^{-5},\ k\!=\!2$ min, $r\!\ge\!2$\\[-0.5pt]\textbf{\color{cOrangeDark}Stay armed}};
 
-  % [2] Residual FCN Converter (sharp-cornered rectangle!)
-  \filldraw[fill=white, draw=cInk, line width=0.65pt, sharp corners]
+  % [2] Residual FCN Converter (Option A: pastel orange + bold dark-orange border, matches SLA & Fig. 5a)
+  \filldraw[fill=cOrangePale!90, draw=cOrangeDark, line width=0.80pt, sharp corners]
     (4.65, 2.58) rectangle (7.76, 3.66);
-  \node[font=\bfseries\fontsize{6.0}{6.9}\selectfont, text=cInk, align=center] at (6.20, 3.30)
+  \node[font=\bfseries\fontsize{6.0}{6.9}\selectfont, text=cOrangeDark, align=center] at (6.20, 3.30)
     {Residual FCN Converter};
-  \node[font=\fontsize{5.3}{6.1}\selectfont, text=cTextGray, align=center] at (6.20, 2.94)
+  \node[font=\fontsize{5.3}{6.1}\selectfont, text=cInk, align=center] at (6.20, 2.94)
     {MLP 120, 128, 128, $r_t$ (0.03 ms)};
 
-  % Summing node (+) & skip path (monochrome!)
+  % Summing node (+) & skip path
   \node[circle, draw=cInk, line width=0.65pt, fill=white, inner sep=1pt,
         font=\bfseries\fontsize{7.4}{8}\selectfont] (sumr) at (8.40, 3.12) {$+$};
-  \draw[arr] (7.76, 3.12) -- (sumr.west);
+  \draw[arrO, line width=0.80pt] (7.76, 3.12) -- (sumr.west);
   \draw[arrGray, line width=0.70pt] (4.24, 3.74) |- (6.25, 3.96) -| (sumr.north);
   \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, halo] at (6.25, 3.96) {$\log_{10}\mathrm{XRS\text{-}B}$ skip};
-  \node[tiny, text=cTextGray, align=center] at (7.56, 2.34) {RMS: 0.198 to 0.081 dex};
 
   % Dedicated Sharp-Cornered GREEN Context Module at Bottom of Stage II!
   \filldraw[fill=cGreenPale!75, draw=cGreenDark, line width=0.80pt, sharp corners]
@@ -109,7 +108,7 @@
   \node[font=\bfseries\fontsize{6.1}{6.9}\selectfont, text=cGreenDark] at (6.705, 1.82)
     {Solar Level Anchor (SLA)};
   \filldraw[fill=white, draw=cGreenDark, line width=0.50pt, sharp corners] (4.76, 1.24) rectangle (6.74, 1.60);
-  \node[font=\fontsize{5.2}{6.0}\selectfont, text=cInk] at (5.75, 1.42) {$\log_{10}\mathrm{F10.7}\ (t-1\,\mathrm{d})$};
+  \node[font=\fontsize{5.2}{6.0}\selectfont, text=cInk] at (5.75, 1.42) {$\log_{10}\mathrm{F10.7}_{t{-}1\mathrm{d}}$};
   \filldraw[fill=white, draw=cGreenDark, line width=0.50pt, sharp corners] (6.84, 1.24) rectangle (8.66, 1.60);
   \node[font=\fontsize{5.2}{6.0}\selectfont, text=cInk] at (7.75, 1.42) {$\log_{10}B_{24\mathrm{h}}$ (XRS-B)};
   \node[font=\fontsize{5.5}{6.2}\selectfont, text=cGreenDark] at (6.705, 1.00)
@@ -130,23 +129,27 @@
   \node[font=\bfseries\fontsize{6.0}{6.8}\selectfont, text=cOrangeDark] at (11.46, 5.20)
     {Issue Schedule ($k$)};
   \node[font=\fontsize{5.5}{6.3}\selectfont, text=cInk] at (11.46, 4.88)
-    {$+2$ m 1st, $+10$ m reissue, supersede};
+    {$+2$ min 1st, $+10$ min reissue, supersede};
 
-  % [3] Stacked Sharp-Cornered 5-Seed Ensemble (BOLD ORANGE centerpiece!)
-  \filldraw[fill=cOrangePale, draw=cInk, line width=0.50pt, sharp corners]
-    (10.02, 3.10) rectangle (13.14, 4.24);
-  \filldraw[fill=cOrangeLight, draw=cInk, line width=0.50pt, sharp corners]
-    (9.90, 2.98) rectangle (13.02, 4.12);
-  \filldraw[fill=cOrange, draw=cInk, line width=0.70pt, sharp corners]
-    (9.78, 2.86) rectangle (12.90, 4.00);
-  \node[font=\bfseries\fontsize{6.6}{7.5}\selectfont, text=white, align=center] at (11.34, 3.63)
+  % [3] Stacked Sharp-Cornered 5-Seed Ensemble (5-tier cool-gray backbone cards)
+  \filldraw[fill=cGray!52, draw=cInk, line width=0.45pt, sharp corners]
+    (10.10, 3.16) rectangle (13.14, 4.30);
+  \filldraw[fill=cGray!40, draw=cInk, line width=0.45pt, sharp corners]
+    (10.02, 3.08) rectangle (13.06, 4.22);
+  \filldraw[fill=cGray!28, draw=cInk, line width=0.45pt, sharp corners]
+    (9.94, 3.00) rectangle (12.98, 4.14);
+  \filldraw[fill=cGray!16, draw=cInk, line width=0.45pt, sharp corners]
+    (9.86, 2.92) rectangle (12.90, 4.06);
+  \filldraw[fill=cGrayPale, draw=cInk, line width=0.70pt, sharp corners]
+    (9.78, 2.84) rectangle (12.82, 3.98);
+  \node[font=\bfseries\fontsize{6.6}{7.5}\selectfont, text=cInk, align=center] at (11.30, 3.61)
     {5-Seed Ensemble};
-  \node[font=\fontsize{5.9}{6.8}\selectfont, text=white, align=center] at (11.34, 3.17)
+  \node[font=\fontsize{5.9}{6.8}\selectfont, text=cTextGray, align=center] at (11.30, 3.15)
     {GRU-$z$ / FCN-$z$ ($z$-score $\log_{10}$)\\Outputs mean $\mu$, spread $\sigma$};
 
   % [4] Split-Conformal 90% Fan (REAL 2003-03-18 M1.6 0.1-0.8 nm curve + band + target!)
   \begin{scope}
-    \filldraw[fill=white, draw=cInk, line width=0.60pt, sharp corners]
+    \filldraw[fill=white, draw=cOrangeDark, line width=0.70pt, sharp corners]
       (9.78, 0.80) rectangle (13.14, 2.34);
     \draw[cInk, line width=0.55pt] (9.96, 0.96) -- (9.96, 2.16) (9.96, 0.96) -- (12.98, 0.96);
     \fill[cOrangePale] plot coordinates {
@@ -187,17 +190,17 @@
       (12.361,1.161) (12.427,1.159) (12.494,1.160) (12.560,1.159) (12.626,1.158) (12.692,1.155)
       (12.758,1.154) (12.824,1.155) (12.890,1.155) (12.940,1.155)
     };
-    \node[font=\bfseries\fontsize{6.0}{6.8}\selectfont, text=cInk, anchor=north east] at (13.06, 2.29)
+    \node[font=\bfseries\fontsize{6.0}{6.8}\selectfont, text=cOrangeDark, anchor=north east] at (13.06, 2.29)
       {Split-Conformal 90\%};
     \node[tiny, anchor=north east, align=right] at (13.06, 1.98)
-      {$\mu \pm \hat{q}(\sigma + s_0)$\\[-0.5pt](122 val, $t = k\dots 179$ m)};
+      {$\mu \pm \hat{q}(\sigma + s_0)$\\[-0.5pt](122 val, $t = k\dots 179$ min)};
   \end{scope}
-  \draw[arrO] (11.34, 2.86) -- (11.34, 2.34);
+  \draw[arr] (11.30, 2.84) -- (11.30, 2.34);
 
   % Orthogonal Stage II -> Stage III connections
   \draw[arr] (sumr.east) -- (9.78, 3.12);
   \draw[arrO, line width=0.90pt] (8.76, 5.05) -- (9.78, 5.05);
-  \draw[arrO, line width=0.90pt] (11.46, 4.68) -- (11.46, 4.24);
+  \draw[arrO, line width=0.90pt] (11.46, 4.68) -- (11.46, 4.30);
   % Bold GREEN context bus from Context Vector module directly into [3]
   \draw[arrG, line width=1.00pt] (8.76, 1.42) -- (9.18, 1.42) -- (9.18, 3.60) -- (9.78, 3.60);
 
@@ -257,8 +260,8 @@
     (15.446,4.913) (15.466,4.914) (15.486,4.915) (15.506,4.916) (15.526,4.914) (15.547,4.916) (15.560,4.916)
   };
   \node[font=\bfseries\fontsize{5.8}{6.6}\selectfont, text=cInk, anchor=west] at (15.68, 5.20) {30.0--30.9 nm};
-  \node[font=\fontsize{5.1}{5.9}\selectfont, text=cTextGray, anchor=west, align=left] at (15.68, 4.80)
-    {He II EUV (180 m)\\[-0.5pt]\textbf{\color{cGreenDark}1.7--2.0$\times$ vs EUVS}};
+  \node[font=\fontsize{5.1}{5.9}\selectfont, text=cTextGray, anchor=west, align=left] at (15.68, 4.82)
+    {He II EUV\\[-0.5pt]1-min + 90\% band};
 
   % (2) 13.0--13.9 nm (y = 3.24..4.30)
   \filldraw[fill=white, draw=cInk, line width=0.60pt, sharp corners] (\xbL, 3.24) rectangle (\xbR, 4.30);
@@ -417,7 +420,7 @@
   };
   \node[font=\bfseries\fontsize{5.8}{6.6}\selectfont, text=cInk, anchor=west] at (15.68, 1.54) {0.1--0.8 nm};
   \node[font=\fontsize{5.1}{5.9}\selectfont, text=cTextGray, anchor=west, align=left] at (15.68, 1.16)
-    {Soft X-ray (180 m)\\[-0.5pt]1-min + 90\% band};
+    {Soft X-ray\\[-0.5pt]1-min + 90\% band};
 
   % Clean orthogonal orange manifold from Stage III -> 4 Forecast Curves
   \draw[cOrangeDark, line width=0.90pt] (13.14, 3.55) -- (13.68, 3.55);

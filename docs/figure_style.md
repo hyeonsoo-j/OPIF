@@ -1,14 +1,17 @@
-# Figure style
+# Figure style (IEEE TGRS)
 
-All figures of the paper follow one colour concept and one font. Palette and font code: `notebooks/sf_colors_v2.py`.
+All 16 main-text figures share one color grammar and typography system.
+Shared styling hub: `notebooks/tgrs_figures/v16_style.py`; quantitative Matplotlib generator: `notebooks/tgrs_figures/draw_tgrs_plots_v1.py`; TikZ diagrams: `notebooks/tgrs_figures/tikz/*.tex` (shared definitions in `tikz_common_style.tex`).
 
-| colour | meaning | used for |
+| color | meaning | used for |
 |---|---|---|
-| grey / black | data and reference conditions | observations (black), inputs (dark grey), the Kim et al. (2026) setting — FISM2 input, the authors' arrays and models, benchmark-input runs (grey, dashed line or hollow marker) — and other comparison conditions such as GOES direct input (light grey) |
-| green `#34604A` | **what** we forecast | the operational forecast (GOES → FCN converter → GRU-z / FCN-z ensemble), its 90 % conformal interval (light green), the HF-absorption product; intermediate steps in mid green `#719080` |
-| orange `#C8621A` | **when** a forecast is issued or ends | the armed peak detector, the two-stage issue (+2 min, re-issue at +10 min), validity until the next declared flare ("minutes in force"), the span after that declaration (tint `#F4E0D1`) |
+| grey / black (`#B0B0B0`, `#8A8A8A`, `#333333`, `#181818`) | data, baselines, and shared backbone | observed waveforms, raw GOES inputs, Kim et al. (2026) benchmark models (paired with fine `//` hatch on bar plots), and neutral cool-grey 5-seed ensemble cards in architecture diagrams |
+| green (`#3C7659`, `#8CC5A6`, `#2E6B4E`) | Solar Level Anchor (SLA) | prior-day `F10.7` solar radio flux, 24-h GOES XRS-B background median, SLA single-component ablations, and `Kim Net (GOES + SLA)` comparison bars |
+| orange (`#DF7329`, `#EB9254`, `#F2C7A9`, `#F9E3D4`) | proposed OPIF method and operational rules | Residual FCN GOES→FISM2 scale converter, OPIF (`GRU-z`, `FCN-z`) forecasts, split-conformal 90 % prediction intervals, armed peak detector (`+2 min` first issue), `+10 min` X-ray re-issue, and next-declaration replacement |
+| amber (`#F0A830`, `#FFB703`) | FISM2 reference and target defects | `OPIF (Kim Setting, FISM2)` post-hoc reference bars and detected FISM2 flat-target defect markers (`^` triangles in Cycle-25 forward scatter) |
 
-Rules: prior work is never coloured; orange never marks a forecast value by itself; no third accent colour; text and axes
-in greys; every plot has a thin black frame on all four sides (0.6 pt). Font: Times New Roman only — `sf_colors_v2.use_times()` sets it for text and mathtext and stops if it is not installed
-(Windows has it; on Linux copy times*.ttf to `~/.fonts`, run `fc-cache -f` and delete `~/.cache/matplotlib`). The TikZ
-diagram (`paper/fig01_pipeline.tex`) is set with XeLaTeX and `\setmainfont{Times New Roman}`.
+## Typography and layout rules
+
+- **Font**: 100 % English Times New Roman with STIX math (`pdf.fonttype = 42`, `svg.fonttype = 'none'`); TikZ diagrams compile with XeLaTeX and `\setmainfont{Times New Roman}`.
+- **Axes and borders**: de-boxed axes (top and right spines disabled, 0.6–0.7 pt black left/bottom spines and bar edges), subtle dashed gridlines, and borderless legends.
+- **Native print widths**: Matplotlib plots are rendered 1:1 at IEEE TGRS single-column width (`3.48 in`); overview architecture (`fig03_overview_arch_v10.tex`) uses two-column width (`~7.15 in`).

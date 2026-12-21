@@ -12,7 +12,7 @@
 
   % Shaded pre-peak 1st window [-60..0] inside upper stream zone (y = 7.06..9.56)
   \fill[cGrayPale] (1.150, 7.060) rectangle (3.025, 9.560);
-  \node[font=\fontsize{5.4}{6.2}\selectfont, text=cTextGray, align=center] at (2.087, 7.36) {1st 60-m\\window};
+  \node[font=\fontsize{5.4}{6.2}\selectfont, text=cTextGray, align=center] at (2.087, 7.36) {1st 60-min\\window};
 
   % Horizontal 1e-5 threshold & r = 2x F_min rise guide before 2nd flare (monochrome)
   \draw[cGray, dashed, line width=0.65pt] (1.150, 8.530) -- (8.650, 8.530);
@@ -74,20 +74,20 @@
   % --- Attached Lower Zone: Sliding 60-min Windows & Active Forecast Bars (y = 5.22..7.00) ---
   % Track 1: 1st Forecast (+2 m)
   \filldraw[fill=cGrayPale, draw=cTextGray, line width=0.50pt, dashed] (1.181, 6.520) rectangle (3.025, 6.800);
-  \node[font=\fontsize{4.6}{5.4}\selectfont, text=cTextGray] at (2.103, 6.660) {60m ($-59\dots 0$)};
+  \node[font=\fontsize{4.6}{5.4}\selectfont, text=cTextGray] at (2.103, 6.660) {60 min ($-59\dots 0$)};
   \filldraw[fill=cOrangeLight, draw=cInk, line width=0.60pt] (3.088, 6.480) rectangle (3.337, 6.840);
   \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=east] at (1.06, 6.660) {1st ($+2$)};
 
   % Track 2: +10 Reissue
   \filldraw[fill=cGrayPale, draw=cTextGray, line width=0.50pt, dashed] (1.494, 5.980) rectangle (3.337, 6.260);
-  \node[font=\fontsize{4.5}{5.3}\selectfont, text=cTextGray] at (2.416, 6.120) {60m ($-49\dots +10$)};
+  \node[font=\fontsize{4.5}{5.3}\selectfont, text=cTextGray] at (2.416, 6.120) {60 min ($-49\dots +10$)};
   \filldraw[fill=cOrange, draw=cInk, line width=0.60pt] (3.337, 5.940) rectangle (5.869, 6.300);
   \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=east] at (1.06, 6.120) {Reissue};
-  \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (4.603, 6.120) {In Force ($+10$ to $+91$ m)};
+  \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (4.603, 6.120) {In Force ($+10$ to $+91$ min)};
 
   % Track 3: Next Flare Replacement (+91 m)
   \filldraw[fill=cGrayPale, draw=cTextGray, line width=0.50pt, dashed] (3.963, 5.440) rectangle (5.806, 5.720);
-  \node[font=\fontsize{4.5}{5.3}\selectfont, text=cTextGray] at (4.885, 5.580) {60m ($+30\dots +89$)};
+  \node[font=\fontsize{4.5}{5.3}\selectfont, text=cTextGray] at (4.885, 5.580) {60 min ($+30\dots +89$)};
   \filldraw[fill=cOrangeDark, draw=cInk, line width=0.60pt] (5.869, 5.400) rectangle (8.650, 5.760);
   \node[font=\fontsize{5.6}{6.4}\selectfont, text=cTextGray, anchor=east] at (1.06, 5.580) {Next flare};
   \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (7.259, 5.580) {New Forecast ($+91$ on)};

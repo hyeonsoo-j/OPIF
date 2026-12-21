@@ -41,11 +41,11 @@
   \node[font=\bfseries\fontsize{5.6}{6.4}\selectfont, text=cInk, halo, anchor=south]
     at (\xpk, 5.26) {Peak 1 ($t=0$)};
   \node[font=\bfseries\fontsize{5.6}{6.4}\selectfont, text=cInk, halo, anchor=south]
-    at (\xend, 5.26) {3-h End ($+180$ m)};
+    at (\xend, 5.26) {3-h End ($+180$ min)};
   \node[font=\bfseries\fontsize{5.4}{6.1}\selectfont, text=cTextGray, halo, anchor=south]
-    at (5.56, 4.92) {Follow-up M1+ ($+91$ m)};
+    at (5.56, 4.92) {Follow-up M1+ ($+91$ min)};
   \node[font=\fontsize{5.0}{5.7}\selectfont, text=cTextGray, halo, align=center]
-    at (1.96, 4.68) {Pre-peak\\60-m};
+    at (1.96, 4.68) {Pre-peak\\60-min};
 
   % --- Lower Sub-Zone Row 1: FISM2 Benchmark Ribbon (Gray + Hatch //) ---
   \def\yh{2.42}
@@ -53,13 +53,13 @@
     at (\xm-0.08, \yh+0.27) {FISM2\\Benchmark};
 
   \filldraw[fill=cGrayPale, draw=cInk, line width=0.52pt] (\xm, \yh) rectangle (\xpk, \yh+0.54);
-  \node[font=\fontsize{4.9}{5.6}\selectfont, text=cInk, align=center] at (1.98, \yh+0.27) {60-m FISM2\\(archive)};
+  \node[font=\fontsize{4.9}{5.6}\selectfont, text=cInk, align=center] at (1.98, \yh+0.27) {60-min FISM2\\(archive)};
 
   % Hatched lag bar with clean '//' break
   \filldraw[fill=cGray!85, postaction={pattern=north east lines, pattern color=cTextGray!45},
             draw=cInk, line width=0.52pt] (\xpk, \yh) rectangle (\xlag, \yh+0.54);
   \node[font=\bfseries\fontsize{5.5}{6.2}\selectfont, text=cInk, halo] at (5.16, \yh+0.27)
-    {[1] FISM2 Lag ($\sim$8 Days)};
+    {[1] FISM2 Lag (8 Days)};
 
   % Clean jagged '//' axis break
   \draw[white, line width=2.4pt] (\xbrk-0.05, \yh-0.04) -- (\xbrk+0.09, \yh+0.58);
@@ -84,7 +84,7 @@
 
   % Pre-peak causal inputs: GOES + Solar Level Anchor
   \filldraw[fill=white, draw=cInk, line width=0.52pt] (\xm, \yo+0.29) rectangle (\xpk, \yo+0.58);
-  \node[font=\fontsize{4.7}{5.3}\selectfont, text=cInk] at (1.98, \yo+0.435) {60-m GOES};
+  \node[font=\fontsize{4.7}{5.3}\selectfont, text=cInk] at (1.98, \yo+0.435) {60-min GOES};
   \filldraw[fill=cGreenPale, draw=cGreenDark, line width=0.58pt] (\xm, \yo) rectangle (\xpk, \yo+0.29);
   \node[font=\bfseries\fontsize{4.3}{4.9}\selectfont, text=cGreenDark] at (1.98, \yo+0.145) {Solar Level Anchor};
 
@@ -94,11 +94,11 @@
 
   % +10 min reissue (+10 to +91): Bold Orange
   \filldraw[fill=cOrange, draw=cInk, line width=0.52pt] (\xten, \yo) rectangle (\xnxt, \yo+0.58);
-  \node[font=\bfseries\fontsize{5.5}{6.2}\selectfont, text=white] at (4.50, \yo+0.29) {$+10$ m Reissue};
+  \node[font=\bfseries\fontsize{5.5}{6.2}\selectfont, text=white] at (4.50, \yo+0.29) {$+10$ min Reissue};
 
   % Next-flare replacement (+91 to +180): Deep Orange
   \filldraw[fill=cOrangeDark, draw=cInk, line width=0.52pt] (\xnxt, \yo) rectangle (\xend, \yo+0.58);
-  \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (6.34, \yo+0.29) {Supersede ($+91$ m)};
+  \node[font=\bfseries\fontsize{5.3}{6.0}\selectfont, text=white] at (6.34, \yo+0.29) {Supersede ($+91$ min)};
 
   % Right of Row 2 outcome
   \node[font=\bfseries\fontsize{5.2}{5.9}\selectfont, text=cOrangeDark, anchor=west, align=left]
@@ -106,7 +106,7 @@
 
   % Shared bottom time axis
   \draw[arrGray] (\xm-0.04, 0.90) -- (8.60, 0.90);
-  \foreach \xx/\lab in {\xm/{$-60$}, \xpk/{$0$}, \xten/{$+10$}, \xnxt/{$+91$}, \xend/{$+180$ m}, \xlag/{$+8$ d}} {
+  \foreach \xx/\lab in {\xm/{$-60$}, \xpk/{$0$}, \xten/{$+10$}, \xnxt/{$+91$}, \xend/{$+180$ min}, \xlag/{$+8$ d}} {
     \draw[cInk, line width=0.52pt] (\xx, 0.90) -- (\xx, 0.82);
     \node[font=\fontsize{5.3}{6.0}\selectfont, text=cTextGray, anchor=north] at (\xx, 0.80) {\lab};
   }

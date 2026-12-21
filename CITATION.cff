@@ -4,22 +4,22 @@ title: "OPIF: Operational Post-Peak Irradiance Forecaster for Solar Flares Using
 authors:
   - family-names: Jeon
     given-names: Hyeonsoo
+    orcid: "https://orcid.org/0009-0003-2732-2915"
     affiliation: "Department of Electrical and Computer Engineering, Inha University, Incheon, Republic of Korea"
   - family-names: Jung
     given-names: Jinman
+    orcid: "https://orcid.org/0000-0001-7818-9622"
     affiliation: "Department of Computer Engineering, Inha University, Incheon, Republic of Korea"
 version: "1.0.0"
-date-released: "2026-12-09"
+date-released: "2026-12-21"
 license: MIT
 repository-code: "https://github.com/hyeonsoo-j/OPIF"
 keywords:
+  - extreme ultraviolet radiation
+  - GOES XRS
+  - irradiance forecasting
   - solar flares
   - space weather
-  - FISM2
-  - GOES XRS
-  - extreme ultraviolet radiation
-  - irradiance forecasting
-  - conformal prediction
 references:
   - type: article
     title: "Benchmarking deep learning models for real-time prediction of post-peak solar flare irradiance using FISM2 data"

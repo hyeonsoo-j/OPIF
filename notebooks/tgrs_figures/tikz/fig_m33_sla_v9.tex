@@ -26,7 +26,7 @@
 
   % Boundary tick -1 h (-60 m) at exact midpoint between Card 2 (6.04) and Card 3 (6.20)
   \draw[cInk, line width=0.60pt] (6.12, 5.55) -- (6.12, 5.69);
-  \node[font=\fontsize{4.5}{5.0}\selectfont, text=cInk, anchor=south] at (6.12, 5.71) {$-1\,\mathrm{h}$ ($-60\,\mathrm{m}$)};
+  \node[font=\fontsize{4.5}{5.0}\selectfont, text=cInk, anchor=south] at (6.12, 5.71) {$-1\,\mathrm{h}$ ($-60\,\mathrm{min}$)};
 
   % [-60 m, k] continuous 60-m flare window bar + peak dot + pointer to Card 3
   \draw[cInk, line width=1.75pt] (6.16, 5.62) -- (8.60, 5.62);
@@ -99,7 +99,7 @@
   % --- Card 3: 60-m Flare Impulse Window ---
   \filldraw[fill=cGrayPale!65, draw=cInk, line width=0.60pt] (6.20, 3.36) rectangle (8.80, 5.28);
   \node[font=\bfseries\fontsize{5.8}{6.4}\selectfont, text=cInk] at (7.50, 5.10)
-    {60-m Flare Window};
+    {60-min Flare Window};
 
   \filldraw[fill=white, draw=cGray!85, line width=0.42pt] (6.32, 3.86) rectangle (8.68, 4.92);
   \draw[cInk, line width=0.52pt] (6.42, 3.93) -- (6.42, 4.86) (6.42, 3.93) -- (8.60, 3.93);
@@ -137,7 +137,7 @@
   % Left Input 1: Converted 60-m X-Ray
   \filldraw[fill=cGrayPale, draw=cInk, line width=0.58pt] (0.36, 1.56) rectangle (2.48, 2.46);
   \node[font=\bfseries\fontsize{5.1}{5.7}\selectfont, text=cInk] at (1.42, 2.26)
-    {Converted 60-m X-Ray};
+    {Converted 60-min X-Ray};
   \node[font=\fontsize{4.7}{5.3}\selectfont, text=cInk] at (1.42, 1.98)
     {$\tilde{\mathbf{x}}\in\mathbb{R}^{60}$ ($z$-scored)};
   \node[font=\fontsize{4.4}{5.0}\selectfont, text=cTextGray] at (1.42, 1.72)
